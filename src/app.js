@@ -735,18 +735,42 @@ function restorePanel(entry) {
     render();
   }
 }
+/** Top bar money for the week just settled: revenue (its parts on hover) and the weekly overhead. */
+function weekMoneyStats(s) {
+  const w = G.weekRevenue(s),
+    parts = [
+      ["albums", w.albums],
+      ["tours", w.tours],
+      ["company income", w.company],
+      ["other", w.other],
+    ]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k} ${money(v)}`)
+      .join(" · ");
+  const tip = w.week
+    ? `Week ${w.week}: ${parts || "no income"}. After overhead and spending the cash changed by ${money(w.net)}.`
+    : "No week settled yet.";
+  return [
+    ["Revenue/week", money(w.total), w.total > w.overhead ? "good" : w.week ? "bad" : "", tip],
+    ["Overhead/week", money(w.overhead), "", "Wages, rent, upkeep and other weekly costs."],
+  ];
+}
 function render() {
   const s = state;
   paintHTML(
     "stats",
     [
       ["Cash", money(s.cash), s.cash < 0 ? "bad" : ""],
+      ...weekMoneyStats(s),
       ["Fame", s.fame, ""],
       ["Reputation", s.reputation + "/100", ""],
       ["Roster", s.artists.length + " / " + G.slots(s), ""],
       ["Awards", s.awards, ""],
     ]
-      .map(([k, v, c]) => `<div class="stat ${c}"><small>${k}</small><b>${v}</b></div>`)
+      .map(
+        ([k, v, c, tip]) =>
+          `<div class="stat ${c}"${tip ? ` title="${esc(tip)}"` : ""}><small>${k}</small><b>${v}</b></div>`,
+      )
       .join(""),
   );
   const rank = G.rankStatus(s),
@@ -762,8 +786,7 @@ function render() {
     // On phones the words shorten to their first letters (Y01 · W1).
     `Y<span class="date-long">EAR </span>${String(1 + Math.floor((s.week - 1) / 52)).padStart(2, "0")} · W<span class="date-long">EEK </span>${1 + ((s.week - 1) % 52)}`;
   const era = G.currentEra?.(s);
-  $("trend").textContent =
-    `${era ? era.name + " · " : ""}Trending: ${s.trend} · Overhead ${money(G.upkeep(s))}/week`;
+  $("trend").textContent = `${era ? era.name + " · " : ""}Trending: ${s.trend}`;
   $("continueCareer").hidden = !G.canContinueCareer(s);
   $("advance").disabled = blocked() || G.productionBlock(s);
   $("advance").textContent = s.finished

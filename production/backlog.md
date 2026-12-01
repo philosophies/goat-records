@@ -755,7 +755,7 @@ Done when: careful runs meet the targets in every five-year block with no more f
 
 ## Owner requests of 2026-12-01
 
-### [ ] T92 · Weekly revenue on the top bar
+### [x] T92 · Weekly revenue on the top bar
 
 Files: `src/app.js`, `src/ui/report.js`, `src/systems/catalog.js`, tests
 Do: Show last week's revenue beside the overhead and cash, with its parts on hover; fix the play report's album earnings (it read the wrong field) and put thousands separators in money headlines.

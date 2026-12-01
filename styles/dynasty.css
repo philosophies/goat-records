@@ -278,7 +278,8 @@ body.ceo-run .notice.starter button.link {
   }
   body.ceo-run #stats.stats {
     display: grid;
-    grid-template-columns: 1.5fr 0.8fr 1.2fr 0.9fr 0.9fr;
+    /* Cash, revenue and overhead on the first row; fame, reputation, roster and awards below. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
   }
   body.ceo-run #stats .stat {

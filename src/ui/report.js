@@ -35,7 +35,7 @@ function playReport(s, version = "") {
     lines.push("", "Latest releases");
     for (const p of out)
       lines.push(
-        `- ${p.title}: quality ${Math.round(p.quality ?? 0)}, ${p.age ?? 0} weeks out, earned ${reportMoney(p.revenue)}`,
+        `- ${p.title}: quality ${Math.round(p.quality ?? 0)}, ${p.age ?? 0} weeks out, earned ${reportMoney(p.total)}`,
       );
   }
   const tours = (s.tours || []).filter((t) => t.status === "active");
