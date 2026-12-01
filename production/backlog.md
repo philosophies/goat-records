@@ -721,7 +721,7 @@ Files: `design/spine.md`, `production/*`
 Do: One page that every request is checked against: three pillars, the weekly loop, what the player does and what the team does, the interruption budget and income targets by source.
 Done when: the page exists and the backlog below follows it.
 
-### [ ] T87 · Play checks and the play report
+### [x] T87 · Play checks and the play report
 
 Files: `tests/ceo-balance.cjs`, a new invariant suite, `src/app.js`, `src/ui/phone.js`, tests
 Do: Bot runs check every week that cash is a number, no album is stuck, the decision queue clears and no CEO text mentions days; they report each income source's share. A **Copy play report** button in Settings copies the save and the last year of events and cash.

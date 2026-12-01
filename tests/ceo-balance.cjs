@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const G = require("../src/engine");
 const { COMPANY_EVENTS } = require("../src/data/events");
+const { tracker } = require("./invariants.cjs");
 
 const policies = {
   careful: { artists: 4, reserve: 1400, budget: 12000, funding: 0, lobby: true, grow: 1 },
@@ -429,6 +430,7 @@ function vault(s, name) {
   }
 }
 
+const problems = [];
 function run(seed, label, policy) {
   // The delegated player makes the same choices as the careful one.
   const name = policy.delegate ? "careful" : label;
@@ -436,6 +438,10 @@ function run(seed, label, policy) {
   const phaseByYear = [],
     progress = [];
   let catalogShare = null;
+  const check = tracker(),
+    // Income by source in each five-year block: new music (albums and tours) and everything else.
+    income = [0, 1, 2, 3].map(() => ({ music: 0, total: 0 }));
+  let lastRow = null;
   while (!s.finished) {
     clearDecisions(s, name);
     if (s.finished) break;
@@ -473,6 +479,15 @@ function run(seed, label, policy) {
         else G.advance(s);
       }
     } else G.advance(s);
+    const row = s.financeHistory.at(-1);
+    if (row && row !== lastRow) {
+      lastRow = row;
+      const block = income[Math.min(3, Math.floor((year - 1) / 5))];
+      block.music += (row.albumIncome || 0) + (row.tourIncome || 0);
+      block.total +=
+        (row.albumIncome || 0) + (row.tourIncome || 0) + (row.hqIncome || 0) + (row.otherIncome || 0);
+    }
+    for (const problem of check(s)) problems.push(`${label} seed ${seed} ${problem}`);
     if (year === 10 && G.operatingYear(s.week) === 11)
       // Catalog income: the Vault's royalties, flows and fees.
       catalogShare = (s.company.catalog.earned["10"] || 0) / Math.max(1, G.yearRevenue(s));
@@ -501,6 +516,15 @@ function run(seed, label, policy) {
     cash: s.cash,
     confidence: s.company.board?.confidence ?? null,
     catalogShare,
+    // The Vault's share of each block's income, and new music's.
+    vaultShare: [0, 1, 2, 3].map((b) =>
+      Math.round(
+        (100 *
+          [1, 2, 3, 4, 5].reduce((n, y) => n + (s.company.catalog?.earned?.[String(b * 5 + y)] || 0), 0)) /
+          Math.max(1, income[b].total),
+      ),
+    ),
+    musicShare: income.map((b) => Math.round((100 * b.music) / Math.max(1, b.total))),
     lostToRivals: (s.company.rivals || []).reduce((n, r) => n + r.roster.filter((x) => x.from).length, 0),
     lostToStories: storyExits.get(s) || 0,
     tours: s.tours.length,
@@ -560,8 +584,15 @@ for (const [name, policy] of Object.entries(policies)) {
   console.log(
     `  late cash: median $${median(runs.map((r) => r.cash)).toLocaleString("en-US")} at the end; platform stakes ${runs.map((r) => r.platformShare + "%").join(", ")} (median $${median(runs.map((r) => r.platformPaid)).toLocaleString("en-US")} invested)`,
   );
+  const blocks = (k) => [0, 1, 2, 3].map((b) => median(full.map((r) => r[k][b])) + "%").join(" / ");
+  if (full.length)
+    console.log(
+      `  income by five-year block (20-year runs): new music ${blocks("musicShare")}, Vault ${blocks("vaultShare")}`,
+    );
   if (quick) console.log(runs);
 }
+// Play checks (T87): numbers stay numbers, no album sticks, cards clear, no day counts in CEO text.
+assert.deepEqual(problems.slice(0, 10), [], `${problems.length} play problems in the bot runs`);
 {
   const hand = report.policies.careful.medianValue,
     handed = report.policies.delegated.medianValue;

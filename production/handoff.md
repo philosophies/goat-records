@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T87 play checks and the play report
-**Next step:** Build T87 from production/backlog.md, then T88 to T91 in order. design/spine.md is the reference for every change.
+**Current task:** T88 classic in its own build
+**Next step:** Build T88 from production/backlog.md, then T89 to T91. design/spine.md is the reference for every change.
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

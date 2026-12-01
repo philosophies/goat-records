@@ -14,13 +14,13 @@ In Chromium at 1280 px and 420 px, started new CEO labels, took a bank loan in t
 
 `node tests/ceo-balance.cjs` runs three policies with seeds 1–12. Each plays through year 20 or until dismissal or insolvency. [CEO-BALANCE.json](CEO-BALANCE.json) records each run's phase by year, ending, IPO year, score, and stars.
 
-| Policy | Fired | Folded | Listed by year 12 |
-| --- | ---: | ---: | ---: |
-| Careful | 0/12 | 3/12 | 4/12 |
-| Average | 1/12 | 1/12 | 2/12 |
-| Reckless | 5/12 | 5/12 | 3/12 |
+| Policy   | Fired | Folded | Listed by year 12 |
+| -------- | ----: | -----: | ----------------: |
+| Careful  |  0/12 |   3/12 |              4/12 |
+| Average  |  1/12 |   1/12 |              2/12 |
+| Reckless |  5/12 |   5/12 |              3/12 |
 
-The careful policy builds board relationships, develops artists, and keeps a larger cash reserve. The reckless policy sells more equity and prioritizes risky decisions after losing its majority. Phase thresholds, early revenue, and board perk costs were tuned against these runs.
+The careful policy builds board relationships, develops artists, and keeps a larger cash reserve. The reckless policy sells more equity and prioritizes risky decisions after losing its majority. Phase thresholds, early revenue, and board perk costs were tuned against these runs. Every week of every run also passes the play checks in `tests/invariants.cjs`.
 
 ## v1.1.0 — November 17, 2026
 
@@ -38,12 +38,12 @@ Chrome at 1366 px and 420 px wide, with real clicks only: signing at the front d
 
 CAMPAIGN-BALANCE.json plays four scripted policies through full 20-year runs, 12 seeds each. Policies let their newest staff member go while in the red.
 
-| Policy | Folded | Median score | Stars (1–5) | Goals met |
-| --- | ---: | ---: | --- | ---: |
-| One artist, no extras | 2 | 3,580 | 2 / 0 / 5 / 5 / 0 | 122 of 240 |
-| One artist, promoted | 0 | 4,880 | 0 / 0 / 0 / 4 / 8 | 219 of 240 |
-| Two artists, gigs and locations | 0 | 4,030 | 0 / 0 / 1 / 11 / 0 | 167 of 240 |
-| Three artists, promoted | 0 | 4,790 | 0 / 0 / 0 / 7 / 5 | 216 of 240 |
+| Policy                          | Folded | Median score | Stars (1–5)        |  Goals met |
+| ------------------------------- | -----: | -----------: | ------------------ | ---------: |
+| One artist, no extras           |      2 |        3,580 | 2 / 0 / 5 / 5 / 0  | 122 of 240 |
+| One artist, promoted            |      0 |        4,880 | 0 / 0 / 0 / 4 / 8  | 219 of 240 |
+| Two artists, gigs and locations |      0 |        4,030 | 0 / 0 / 1 / 11 / 0 | 167 of 240 |
+| Three artists, promoted         |      0 |        4,790 | 0 / 0 / 0 / 7 / 5  | 216 of 240 |
 
 Every yearly goal is met by at least one policy, and none is met before its year starts. Before this tuning every finished run scored 7,000–17,000 and earned five stars, the year-one goal was never met, and a label folded the first week it dropped below $0. Cash still reaches several million dollars by year 10 in the promoted policies; this is listed on the roadmap.
 
@@ -65,19 +65,18 @@ The source reorganization and the move of balance tables into `src/data/core.js`
 
 After the rename, a save exported with the old name loads and its earlier award results list the label as Goat Records. The page title, header, chart rows and export file name use the new name.
 
-
 Chrome at 1366 px and 420 px wide: signing, building a Writers' Room and Artist Lounge (pairing lit), choosing a theme and starting an album, rank-up banner, a rank-4 lot with eight facilities and five active pairings, combo notebook, and the phone layout. No console errors. Screens are in `production/qa/evidence/`.
 
 ### Balance sample
 
 BALANCE.json now has four seeded one-year policies (30 seeds each). Headquarters policies build one facility at a time with a $20,000 buffer and pick the best known Good-or-better theme, otherwise an untried one.
 
-| Policy | Survived | Releases | Cash | Fame | Final craft | Rank | Themes known |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Local discovery | 30 | 6 | $13,416 | 84 | 78.8 | 1 | 8.1 |
-| National headliner | 30 | 6 | $37,329 | 118 | 82.3 | 1 | 6.1 |
-| Local + headquarters + themes | 30 | 6 | $11,942 | 107 | 78.9 | 2 | 16 |
-| National + headquarters + themes | 30 | 6 | $23,529 | 133 | 85.2 | 2.8 | 14.5 |
+| Policy                           | Survived | Releases |    Cash | Fame | Final craft | Rank | Themes known |
+| -------------------------------- | -------: | -------: | ------: | ---: | ----------: | ---: | -----------: |
+| Local discovery                  |       30 |        6 | $13,416 |   84 |        78.8 |    1 |          8.1 |
+| National headliner               |       30 |        6 | $37,329 |  118 |        82.3 |    1 |          6.1 |
+| Local + headquarters + themes    |       30 |        6 | $11,942 |  107 |        78.9 |    2 |           16 |
+| National + headquarters + themes |       30 |        6 | $23,529 |  133 |        85.2 |  2.8 |         14.5 |
 
 Themed albums from the headquarters policy averaged 75.6 quality against 71.5 without. Plain policies now stay at rank 1, which lowers their development ceiling compared with 0.8 (local final craft 80.5 → 78.8, national 86.1 → 82.3). An earlier pass with higher facility costs bankrupted 1 to 3 of 30 local labels. Rank-1 facility costs and upkeep were lowered and the Merch Shop moved to rank 1 before these figures were taken. None of the policies tour or chase awards, so no Breakout wins are expected. Human playtesting is still needed for layout strategies and long careers.
 
@@ -85,7 +84,7 @@ Themed albums from the headquarters policy averaged 75.6 quality against 71.5 wi
 
 ### Prototype 0.5 validation — November 14, 2026
 
-62 deterministic simulation checks pass: 17 core, 13 management, 11 rooms/packages/expectations and 21 industry/career/daily-tour checks. Three interface harnesses pass. 
+62 deterministic simulation checks pass: 17 core, 13 management, 11 rooms/packages/expectations and 21 industry/career/daily-tour checks. Three interface harnesses pass.
 
 Coverage includes exactly 300 sorted chart places, release-day estimates without fake revenue or rewards, outside-chart releases, milestone idempotence, synchronized rival company listings, eight nonrepeating CEO scenarios, ten career levels, distribution fees and legacy economics, genre/year entry rules, annual ceremony idempotence, year-end continuation, daily and concurrent tours, pending event save queues, seven-day weekly settlement, itinerary and quality changes, event fees and venue commissions, cancellation, partner reservations, recruitment and poaching, negative-cash free choices, lasting royalty promises and legacy rival career initialization.
 
@@ -101,18 +100,15 @@ BALANCE.json contains 60 seeded one-year policies with manual annual submissions
 
 The economy remains a tunable prototype. Human playtesting is needed for long-career pacing, repetitive events and dominant strategies. Android, native packaging, aging, rights/recoupment accounting and the optional shadow-organization expansion are not implemented or verified.
 
-
 ### v0.5.1 interface update
 
 All 62 simulation checks and three interface harnesses pass. Browser checks verified active tour and album activity cards, direct navigation to the album decision and active-tour ledger, compact catalog rows with expandable financial/rating details, and collapsed completed-tour history. The main save was reloaded and viewed without advancing time or spending funds; production was exercised on the separate localhost test label. No save migration or rule changes were needed.
-
 
 ### v0.6 inspiration verification
 
 68 simulation checks and three interface harnesses pass. Six additional checks cover atomic rejection below 25, monotonic outcomes across 320 seeded album productions, snapshot/save persistence, release reset, weekly recovery/cap, seven-day touring recovery and legacy-project compatibility. The browser verified 60/100 meters, marked thresholds, tier labels, recording modifiers and distinct touring recovery estimates on the main label without spending or advancing time.
 
 The updated BALANCE.json reports 30/30 survival for both minimum-ready strategies, six releases on average, and no Breakout wins. Local discoveries average $12,308 cash and 92 fame; national headliners average $33,100 and 123 fame. These policies start as soon as the minimum allows and do not wait for stronger inspiration or rotate a second artist. The results show the cost of rushing; they do not establish an optimal strategy. Earlier v0.5 balance figures above describe the previous rules.
-
 
 ### v0.7 tour review — November 15, 2026
 
@@ -121,7 +117,6 @@ The updated BALANCE.json reports 30/30 survival for both minimum-ready strategie
 TOUR-BALANCE.json contains 640 simulations. With a cautious low-fee/no-extension policy, all 270 typical-profile tours completed and profited within their original 28/56/84 days. Typical solo average net: regional $2,640 (break-even around day 23), national $16,374 (day 40), world $64,486 (day 54). Labelmate and rival lineups also reached break-even before their original end. Lower-demand regional solo tours profited in only 2/30 runs, averaging a small loss, and correctly quoted a baseline loss. Of 100 random-choice national solo tours, 49 completed and 82 were profitable; an early ending can occur after break-even. Reported tour net includes setup, daily operations, venue commissions and event spending, and excludes regular label salaries/album revenue. Demand profiles are fixed controlled inputs; this is not a complete long-career economy validation.
 
 Browser verification reloaded the main label at Year 3 Week 43 with $119,669 and the existing day-15 tour ledger preserved. The obsolete promoter prompt refreshed to an explicit settled-day/future-show prompt without advancing or spending. The active ledger showed an updated remaining-run projection and break-even day. The main pending decision was left unresolved for the player.
-
 
 ### v0.8 multi-day cadence — November 15, 2026
 
