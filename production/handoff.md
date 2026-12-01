@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-12-01
 **Branch:** `main`
-**Current task:** t95-album-verdict merged
-**Next step:** T96: a floor under the drama
+**Current task:** t96-drama-floor merged
+**Next step:** T99: fewer approval cards
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

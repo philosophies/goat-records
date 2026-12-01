@@ -176,6 +176,18 @@
       if (entry && !deferred.some(({ eventId }) => eventId === entry.eventId)) enqueue(s, entry);
     }
 
+    /**
+     * The drama floor (T96): after DRAMA_FLOOR.eventWeeks without a card, with nothing waiting and
+     * no story to tell, a company event comes now, on top of the scheduled ones.
+     */
+    function fillQuiet(s) {
+      const floor = D.DRAMA_FLOOR;
+      if (!floor || !s.company || s.finished || s.event || s.eventQueue.length) return;
+      if (s.week - (s.company.lastCardWeek ?? s.week) < floor.eventWeeks) return;
+      const entry = select(s);
+      if (entry) enqueue(s, entry);
+    }
+
     function validSave(s) {
       if (!s.company) return true;
       const validEntry = (e) =>
@@ -201,7 +213,7 @@
       );
     }
 
-    return { available, eligible, expire, queue, resolve, validSave };
+    return { available, eligible, expire, fillQuiet, queue, resolve, validSave };
   }
   root.GoatSystems = Object.assign(root.GoatSystems || {}, { events: create });
   if (typeof module !== "undefined" && module.exports) module.exports = { create };

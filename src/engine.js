@@ -821,6 +821,8 @@
     const done = resolveChoice(s, e, index);
     if (!done) return;
     const { o, luck, before } = done;
+    // The drama floor counts quiet weeks from the last card the player answered (T96).
+    if (s.company) s.company.lastCardWeek = s.week;
     // One headline per choice: what happened next, the outcome drawn and its biggest changes (T93).
     const changes = luck ? api.fortuneChanges(s, e, before) : [],
       story = api.outcomeStory ? api.outcomeStory(s, e, o, luck, changes) : `${o.label}.`;
@@ -995,6 +997,8 @@
         E.queue(s);
         // Systems that settle queued cards themselves (delegation) run once the week's cards are in.
         hooks.each("cardsQueued", s);
+        // After quiet weeks with no story to tell, a company event comes early (T96).
+        E.fillQuiet?.(s);
       }
       s.event = s.eventQueue.shift() || null;
       finalizeRun(s);

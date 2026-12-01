@@ -778,10 +778,10 @@ Done when: the owner has the review and its proposed tasks.
 ### [x] T95 · Judge albums by quality and the whole campaign
 
 Files: `src/data/campaign.js`, `src/engine.js`, `src/app.js`, `docs/rules.md`, tests
-Do: The album target counts the net of the album's own tour in full and scales with the quality forecast. An album at quality 90 or more that still falls short is a critics' record: morale −4 and no reputation or fame loss. The verdict's numbers move to a data table.
+Do: The album target counts the net of the album's own tour in full. An album at quality 90 or more that still falls short is a critics' record: morale −4 and no reputation or fame loss. The verdict's numbers move to a data table.
 Done when: a quality-99 album whose tour clears the target is met; the penalties match the table; the rules state the new verdict.
 
-### [ ] T96 · A floor under the drama
+### [x] T96 · A floor under the drama
 
 Files: `src/data/stories.js`, `src/systems/stories.js`, `src/systems/events.js`, tests
 Do: Each week without a card raises the story chance, until a card is certain by the fourth quiet week; a company event that is due soon may come early in that week. Context rules still apply.

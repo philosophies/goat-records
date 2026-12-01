@@ -352,6 +352,15 @@
         ? !subjectOf(s, e.subject.kind, e.subject.ref)
         : !s.artists.some((a) => a.id === e.artist);
     }
+    /** Weeks since the player last answered a card (T96). */
+    function quietWeeks(s) {
+      return s.week - (s.company.lastCardWeek ?? s.week);
+    }
+    /** The week's story chance: it rises with every quiet week, to certain (DRAMA_FLOOR). */
+    function storyChance(s) {
+      const table = D.DRAMA_FLOOR?.chance;
+      return table ? table[Math.min(quietWeeks(s), table.length - 1)] : STORY_RULES.chance;
+    }
     function weekly(s) {
       if (!s.company || s.finished) return 0;
       const b = book(s);
@@ -374,7 +383,7 @@
         return 0;
       }
       if (s.week - b.lastWeek < STORY_RULES.gap) return 0;
-      if (!due.length || roll(s, "stories") >= STORY_RULES.chance) return 0;
+      if (!due.length || roll(s, "stories") >= storyChance(s)) return 0;
       const total = due.reduce((n, x) => n + x.weight, 0);
       let r = roll(s, "stories") * total;
       play(s, due.find((x) => (r -= x.weight) < 0) || due.at(-1));
@@ -504,6 +513,8 @@
     }
 
     function validSave(s) {
+      const quiet = s.company?.lastCardWeek;
+      if (quiet !== undefined && !(Number.isInteger(quiet) && quiet <= s.week)) return false;
       const b = s.company?.stories;
       if (b === undefined) return true;
       const okRun = (r) =>
@@ -541,6 +552,7 @@
       validSave,
       api: {
         ARCS,
+        quietWeeks,
         STORY_RULES,
         storyLog,
         storyDue: dueBeats,

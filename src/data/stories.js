@@ -12,6 +12,10 @@
   //   scandalTrust    a story choice that costs this much trust or more is a public scandal (the board
   //                   counts it); smaller trust losses stay private
   const STORY_RULES = { chance: 0.45, gap: 3, personGap: 8, continueWeight: 3, logSize: 20, scandalTrust: 6 };
+  // A floor under the drama (T96), by weeks since the player last answered a card: the week's story
+  // chance (the last value holds after), and the quiet weeks after which, with no story to tell, an
+  // extra company event comes.
+  const DRAMA_FLOOR = { chance: [0.45, 0.45, 0.6, 0.75, 1], eventWeeks: 4 };
 
   // An arc:
   //   id      unique; a cast artist's arc.id ties the arc to that artist
@@ -132,7 +136,7 @@
     },
   ];
 
-  const data = { STORY_RULES, ARCS };
+  const data = { STORY_RULES, DRAMA_FLOOR, ARCS };
   root.GoatData = Object.assign(root.GoatData || {}, data);
   if (typeof module !== "undefined" && module.exports) module.exports = data;
 })(typeof globalThis !== "undefined" ? globalThis : this);
