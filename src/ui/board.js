@@ -15,7 +15,7 @@ function reducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 function directorPortrait(type, size = 28) {
-  return pixelSvg(STAFF_SPRITE, DIRECTOR_COLORS[type] || "#999", size);
+  return GoatArt.person({ kind: "director", id: type, accent: DIRECTOR_COLORS[type] || "#999", size });
 }
 function meter(value) {
   return `<span class="meter ${value < 35 ? "low" : value >= 70 ? "high" : ""}"><i style="--pct:${Math.max(0, Math.min(100, value))}%"></i></span>`;

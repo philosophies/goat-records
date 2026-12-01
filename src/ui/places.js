@@ -287,11 +287,11 @@ function locationSheet(l) {
 function rosterStrip() {
   const artists = state.artists.map(
       (a) =>
-        `<button class="roster-chip ${G.isHot?.(state, a.id) ? "hot" : ""}" data-tab="artist:${a.id}">${pixelSvg(G.ARTIST_SPRITE, G.GENRE_COLORS[a.genre] || "#ccc", 16)}<span><b>${esc(a.name)}</b><small>${esc(artistStatus(a))}</small></span></button>`,
+        `<button class="roster-chip ${G.isHot?.(state, a.id) ? "hot" : ""}" data-tab="artist:${a.id}">${GoatArt.person({ kind: "artist", id: a.id, genre: a.genre, accent: G.castEntry?.(a.castId)?.look.color || G.GENRE_COLORS[a.genre] || "#ccc", size: 18 })}<span><b>${esc(a.name)}</b><small>${esc(artistStatus(a))}</small></span></button>`,
     ),
     staffChips = state.staff.map(
       (r) =>
-        `<button class="roster-chip staff" data-tab="staffer:${esc(r)}">${pixelSvg(STAFF_SPRITE, ROLE_COLORS[r] || "#7b7f8c", 16)}<span><b>${esc(state.employees[r]?.name || r)}</b><small>${esc(r)}</small></span></button>`,
+        `<button class="roster-chip staff" data-tab="staffer:${esc(r)}">${GoatArt.person({ kind: "staff", id: r, accent: ROLE_COLORS[r] || "#7b7f8c", size: 18 })}<span><b>${esc(state.employees[r]?.name || r)}</b><small>${esc(r)}</small></span></button>`,
     ),
     open = state.artists.length < G.slots(state);
   return `<div class="sectionhead"><span class="tag">ROSTER</span><span class="muted">${state.artists.length} / ${G.slots(state)} artists</span></div><div class="roster">${artists.join("")}${open ? '<button class="roster-chip add" data-tab="desk"><span><b>+ Find artists</b><small>Front desk</small></span></button>' : ""}${staffChips.join("")}</div>`;
@@ -300,7 +300,9 @@ function rosterStrip() {
 /* ---------------- The street and out of town ---------------- */
 
 function townProp(tab, map, accent, size, name, note = "") {
-  return `<button class="town-spot prop" data-tab="${tab}" aria-label="${esc(name)}${note ? ", " + esc(note) : ""}">${pixelSvg(map, accent, size)}<span class="town-plate">${esc(name)}</span>${note ? `<small>${esc(note)}</small>` : ""}</button>`;
+  const art =
+    (state.company && GoatArt.townIcon(tab, accent, Math.round(size * 1.15))) || pixelSvg(map, accent, size);
+  return `<button class="town-spot prop" data-tab="${tab}" aria-label="${esc(name)}${note ? ", " + esc(note) : ""}">${art}<span class="town-plate">${esc(name)}</span>${note ? `<small>${esc(note)}</small>` : ""}</button>`;
 }
 function lotTown() {
   const tours = state.tours.filter((t) => t.status === "active"),
@@ -315,7 +317,7 @@ function lotTown() {
       ads ? `${ads} ad${ads === 1 ? "" : "s"} up` : "Charts",
     ),
     townProp("newsstand", NEWSSTAND, "#4caf7a", 36, "Newsstand", "Industry wire"),
-    `<button class="town-spot prop bus-spot ${tours.length ? "away" : ""}" data-tab="bus" aria-label="Tour bus${tours.length ? ", on tour" : ""}">${pixelSvg(TOUR_BUS, "#f3a64b", 56)}<span class="town-plate">Tour bus</span><small>${tours.length ? "On tour · " + esc(tours.map((t) => t.artistName).join(", ")) : "Parked"}</small></button>`,
+    `<button class="town-spot prop bus-spot ${tours.length ? "away" : ""}" data-tab="bus" aria-label="Tour bus${tours.length ? ", on tour" : ""}">${state.company ? GoatArt.townIcon("bus", "#f3a64b", 64) : pixelSvg(TOUR_BUS, "#f3a64b", 56)}<span class="town-plate">Tour bus</span><small>${tours.length ? "On tour · " + esc(tours.map((t) => t.artistName).join(", ")) : "Parked"}</small></button>`,
     townProp("street", ROAD_SIGN, "#f3d25b", 32, "Out of town", "All locations"),
   ];
   // CEO runs have no lobby, so the trophy case stands on the street.

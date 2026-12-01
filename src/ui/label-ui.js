@@ -54,7 +54,7 @@ function companyHeadquarters() {
   const rows = floors
     .map(({ building: b, index, floor }) => {
       const def = facilityDef(floor.type);
-      return `<div class="build-option facility-row" style="--accent:${def.accent}">${pixelSvg(def.icon, def.accent, 30)}<div><b>${esc(def.name)}</b> <span class="tag">LEVEL ${floor.level} / ${G.FLOOR_LEVELS.max}</span><small>${esc(building(b))}, floor ${index + 1} · ${money(def.upkeep * floor.level)}/week${floor.renovating ? ` · renovating to level ${floor.renovating.to}` : ""}</small></div><button data-tab="floor:${b}:${index}">Open</button></div>`;
+      return `<div class="build-option facility-row" style="--accent:${def.accent}">${GoatArt.floorIcon(def, 30)}<div><b>${esc(def.name)}</b> <span class="tag">LEVEL ${floor.level} / ${G.FLOOR_LEVELS.max}</span><small>${esc(building(b))}, floor ${index + 1} · ${money(def.upkeep * floor.level)}/week${floor.renovating ? ` · renovating to level ${floor.renovating.to}` : ""}</small></div><button data-tab="floor:${b}:${index}">Open</button></div>`;
     })
     .join("");
   const pairs = active
