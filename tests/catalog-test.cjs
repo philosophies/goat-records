@@ -65,7 +65,9 @@ test("an album is fresh for 26 weeks, then catalog; a classic at three years wit
   assert.equal(G.albumStatus(s, { released: false }), null);
 });
 
-test("royalties from phase 5: gross × rate × era, classics more; paid weekly and counted by year", () => {
+// A catalog album's royalty halves every halfLifeWeeks after its fresh weeks (T91).
+const decay = (weeksOut) => 0.5 ** ((weeksOut - ST.freshWeeks) / ROY.halfLifeWeeks);
+test("royalties from phase 5: gross × rate × era × decay, classics more; paid weekly and counted by year", () => {
   quietOffers();
   const { s, a } = label();
   s.albums = [];
@@ -74,8 +76,11 @@ test("royalties from phase 5: gross × rate × era, classics more; paid weekly a
     classic = album(s, a, 400, 90);
   const k = eraOf(s, "catalog");
   assert.equal(G.catalogRoyalty(s, fresh), 0);
-  assert.equal(G.catalogRoyalty(s, old), Math.round(100000 * ROY.perGross * k));
-  assert.equal(G.catalogRoyalty(s, classic), Math.round(100000 * ROY.perGross * k * ROY.classicMult));
+  assert.equal(G.catalogRoyalty(s, old), Math.round(100000 * ROY.perGross * k * decay(100)));
+  assert.equal(
+    G.catalogRoyalty(s, classic),
+    Math.round(100000 * ROY.perGross * k * ROY.classicMult * decay(400)),
+  );
   s.company.phase = ROY.phase - 1;
   assert.equal(G.catalogRoyalty(s, old), 0, "no royalties before phase 5");
   s.company.phase = ROY.phase;
@@ -90,8 +95,30 @@ test("royalties from phase 5: gross × rate × era, classics more; paid weekly a
     s.week = s.company.eras.starts[i] + 400;
     if (i < 3) s.week = s.company.eras.starts[i + 1] - 1;
     old.releaseWeek = s.week - 100;
-    assert.equal(G.catalogRoyalty(s, old), Math.round(100000 * ROY.perGross * era.catalog), era.id);
+    assert.equal(
+      G.catalogRoyalty(s, old),
+      Math.round(100000 * ROY.perGross * era.catalog * decay(100)),
+      era.id,
+    );
   }
+  O.chance = chance;
+});
+
+test("a catalog album's royalty halves every half-life, so the Vault follows recent music", () => {
+  quietOffers();
+  const { s, a } = label();
+  s.albums = [];
+  const p = album(s, a, ST.freshWeeks, 70);
+  const first = G.catalogRoyalty(s, p);
+  assert.equal(
+    first,
+    Math.round(100000 * ROY.perGross * eraOf(s, "catalog")),
+    "full rate as it leaves the fresh weeks",
+  );
+  p.releaseWeek -= ROY.halfLifeWeeks;
+  assert.ok(Math.abs(G.catalogRoyalty(s, p) - first / 2) <= 1, "half after one half-life");
+  p.releaseWeek -= 3 * ROY.halfLifeWeeks;
+  assert.ok(Math.abs(G.catalogRoyalty(s, p) - first / 16) <= 1, "a sixteenth after four");
   O.chance = chance;
 });
 

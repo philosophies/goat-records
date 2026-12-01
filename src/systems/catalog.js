@@ -24,11 +24,13 @@
     function royalty(s, p) {
       const st = albumStatus(s, p);
       if ((st !== "catalog" && st !== "classic") || (s.company?.phase || 0) < ROYALTIES.phase) return 0;
+      const age = Math.max(0, s.week - p.releaseWeek - ST.freshWeeks);
       return Math.round(
         (p.gross || 0) *
           ROYALTIES.perGross *
           era(s, "catalog") *
-          (st === "classic" ? ROYALTIES.classicMult : 1),
+          (st === "classic" ? ROYALTIES.classicMult : 1) *
+          0.5 ** (age / ROYALTIES.halfLifeWeeks),
       );
     }
     function init(s) {

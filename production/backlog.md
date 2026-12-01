@@ -746,7 +746,7 @@ Files: `docs/rules.md`, `docs/reference.md`, tests
 Do: The rules become a guide of about 2,000 words; every number moves to a reference page generated from the data tables.
 Done when: a test checks the reference against the data; the guide reads in ten minutes.
 
-### [ ] T91 · New music earns its share
+### [x] T91 · New music earns its share
 
 Files: `src/data/company.js`, `src/data/catalog.js`, `src/data/touring.js`, `tests/ceo-balance.cjs`
 Do: By years 16–20 the Vault earns about two-thirds of a careful label's income and new albums and tours about a tenth, so later choices barely move the money. Rebalance to the spine's targets and make the income shares a balance check.

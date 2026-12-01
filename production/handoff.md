@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T91 new music earns its share
-**Next step:** Build T91, then T90 and the rest of T88. design/spine.md is the reference.
+**Current task:** T90 a short player guide
+**Next step:** Build T90, then the rest of T88 (removing classic paths). design/spine.md is the reference.
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

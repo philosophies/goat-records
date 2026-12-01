@@ -106,7 +106,10 @@
   // The label's own name: its length limits, and the fame a rename costs while fans catch up.
   // Naming a new run is free.
   const RENAME = { minLength: 1, maxLength: 32, fame: 15 };
-  // Weekly company income by release and roster activity. Every rate is in dollars.
+  // Weekly company income by release and roster activity. Every rate is in dollars. Hits and the
+  // catalog count only albums released within RECENT_WEEKS (T91), so this income follows the label's
+  // recent music rather than growing with every album it has ever made.
+  const RECENT_WEEKS = { hits: 208, catalog: 312 };
   const COMPANY_REVENUE = [
     { id: "beats", name: "Beats for hire", phase: 1, source: "studio", rate: 240 },
     { id: "downloads", name: "Local downloads", phase: 1, source: "activeCatalog", rate: 25 },
@@ -308,6 +311,7 @@
     RENAME,
     BUILDINGS,
     COMPANY_REVENUE,
+    RECENT_WEEKS,
     COMPANY_COSTS,
     COMPANY_VALUE,
     IPO,

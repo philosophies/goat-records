@@ -16,6 +16,7 @@
       LABEL_NAME,
       BUILDINGS,
       COMPANY_REVENUE,
+      RECENT_WEEKS,
       COMPANY_COSTS,
       COMPANY_VALUE,
       FUNDING,
@@ -457,12 +458,14 @@
       if (!s.company) return {};
       const era = (id) => core.api().eraRevenueFactor?.(s, id) ?? 1;
       const catalog = s.albums.filter((album) => album.released);
+      const within = (weeks) => (album) => s.week - (album.releaseWeek ?? s.week) <= weeks;
       const activity = {
         studio: 1,
         activeCatalog: catalog.filter((album) => album.age < album.salesWeeks).length,
         roster: s.artists.filter((artist) => artist.contract?.remaining > 0).length,
-        hits: catalog.filter((album) => album.quality >= HIT_QUALITY).length,
-        catalog: catalog.length,
+        hits: catalog.filter((album) => album.quality >= HIT_QUALITY && within(RECENT_WEEKS.hits)(album))
+          .length,
+        catalog: catalog.filter(within(RECENT_WEEKS.catalog)).length,
       };
       const income = Object.fromEntries(
         // With the Vault, catalog royalties are paid album by album (catalog system) instead.
@@ -710,6 +713,7 @@
         acquisitionOffers,
         buyAcquisition,
         COMPANY_REVENUE,
+        RECENT_WEEKS,
         companyRevenue,
         companyCosts,
         boardApproved,

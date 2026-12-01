@@ -381,6 +381,8 @@ The company starts with $2,000, a home studio, and full ownership. The Company p
 | 5 Global label   | Media center and warehouse, worldwide scouting        | Publishing and catalog royalties    |
 | 6 Public company | IPO, overseas offices, acquisitions                   | Catalog purchases can add royalties |
 
+Radio and sync pay for each hit released in the last 208 weeks, and publishing for each album released in the last 312 weeks, so company income follows the label's recent music.
+
 A label with no artists can sign one up-and-comer whatever its reputation; otherwise a signing needs 30 reputation. Label reputation below 40 recovers 1 point every 4 weeks, up to 40, so a run is never locked out of signing for good.
 
 **Studio capacity.** A CEO label can have only so many albums in production at once: 1 at phase 1, 2 at phases 2–4 and 3 at phases 5–6, however many rooms it has. While the studio is full, artists who are waiting can tour. Albums already in production when a save loads are kept, even over the limit.
@@ -616,7 +618,7 @@ A strength-50 rival record's first week sells a blend of a typical album at your
 
 **The vault.** The trophy case holds the Vault: every released album, its status and its royalty. An album is fresh for 26 weeks after release, then catalog; it becomes a classic at three years old with quality 80 or more if it was a hit.
 
-- **Royalties.** From phase 5 each catalog album pays 0.3% of its gross sales so far every week, × the era's catalog number; a classic pays 2.5 times as much. These replace the flat catalog royalty line.
+- **Royalties.** From phase 5 each catalog album pays 0.3% of its gross sales so far every week, × the era's catalog number; a classic pays 2.5 times as much. The royalty halves every 65 weeks after an album's fresh weeks end, so the Vault pays most for recent albums. These replace the flat catalog royalty line.
 - **Offers.** In a week with fewer than three open, an offer arrives with a 12% chance once the label has catalog albums. Each lapses after 8 weeks and shows in the phone's inbox.
   - Deluxe edition (catalog albums under three years old, quality 60+, artist signed): $1,500 × phase and 15 of the artist's energy; after two weeks in the studio it pays 12% of the album's gross over 8 weeks, × the era's album sales.
   - Sample request: $40 × quality × the era's licensing now, and 1% of that a week for a year. Half come from a rival label's artists; refusing one costs 10 standing with that rival.
