@@ -40,6 +40,10 @@ test("every story choice has its outcome line, and every line belongs to a choic
     [],
   );
   sentences(OUTCOME_LINES, ["{name}", "{partner}", "{rival}", "{rivalCeo}", "{label}", "{dept}", "{role}"]);
+  const days =
+    /\b(\d+|one|two|three|four|five|six|seven|a|per|each|every|some|few|tour|show)\s+days?\b|\bdaily\b/i;
+  for (const [k, line] of [...Object.entries(OUTCOME_LINES), ...Object.entries(EVENT_OUTCOME_LINES)])
+    assert.ok(!days.test(line), k + " counts in weeks, not days");
   assert.deepEqual(Object.keys(OUTCOME_BANDS).sort(), Object.keys(G.FORTUNE.outcomeNames).sort());
 });
 
@@ -141,6 +145,17 @@ test("a company event's plan that falls through says so in the same headline", (
     [{ name: "Cash", delta: -3000, money: true }],
   );
   assert.equal(story, "Sign the deal. The plan fell through. It went worse than hoped: Cash −$3000.");
+  // Headlines put commas in money, even before a comma of the sentence.
+  const e = {
+    type: "artist",
+    title: "Money card",
+    body: "x",
+    artist: s.artists[0].id,
+    options: [{ label: "Take it", hint: "", cash: 39200, morale: -4 }],
+  };
+  s.event = e;
+  G.choose(s, 0);
+  assert.match(s.news[0], /\$39,200/, s.news[0]);
 });
 
 console.log(`${count} outcome storyline tests passed.`);
