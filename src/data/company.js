@@ -52,7 +52,8 @@
       reach: "region",
       boardSeats: 3,
       buildings: ["studio", "office"],
-      goals: { fame: 180, revenue: 70000, releases: 8, hits: 1 },
+      // Six releases (T98): three artists make about three albums a year.
+      goals: { fame: 180, revenue: 70000, releases: 6, hits: 1 },
     },
     {
       id: 4,

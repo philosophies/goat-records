@@ -288,7 +288,16 @@ A label with no artists can sign one up-and-comer whatever its reputation; other
 
 A shared tour adds 5%, plus (the other act's fame − 40) × 0.15%, +2% for a star or +4% for a superstar (a rival's artist counts as a star from 40 fame and a superstar from 75), and (the two labels' average standing − 60) × 0.15%, where a rival label's standing is its strength. Each of those counts only upward, and the shared part is at most +15%. The rate stays between ×0.8 and ×1.45. A rival's artist records for one of the run's rival labels, named on the quote. The tour form shows the rate and its parts before booking, and the forecast uses it; a tour on the road shows this week's rate.
 
-For phases 2–5, the goals are fame, revenue over the last 52 weeks, releases, and hits. Where an outside board exists, it must approve the phase change. Phases never go backward. The office shows weekly income by source and rent, insurance, and interest in the expense breakdown.
+For phases 2–5, the goals are fame, revenue over the last 52 weeks, releases, and hits:
+
+| Next phase       | Fame | Revenue (52 weeks) | Releases | Hits |
+| ---------------- | ---: | -----------------: | -------: | ---: |
+| 2 Indie label    |   60 |            $25,000 |        3 |    0 |
+| 3 Regional label |  180 |            $70,000 |        6 |    1 |
+| 4 National label |  440 |           $225,000 |       18 |    2 |
+| 5 Global label   | 1000 |           $650,000 |       35 |    5 |
+
+The side panel's goal line says what the next phase still needs ("9 more fame, 2 more releases"). Where an outside board exists, it must approve the phase change. Phases never go backward. The office shows weekly income by source and rent, insurance, and interest in the expense breakdown.
 
 **Phone and events.** The Inbox shows current and queued decisions. Once a quarter an eligible opportunity, crisis, or political problem can arrive. The label's phase, finances, roster, albums, staff, and board affect which offers can appear. A decision pauses the clock. Choose a response or defer to a later week. The choice card names the fallback that applies at expiry.
 
