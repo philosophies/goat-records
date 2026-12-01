@@ -478,7 +478,26 @@
   ];
   // A label can stay below $0 for this many weekly settlements before the run ends.
   const DEBT = { graceWeeks: 4 };
+  /**
+   * The album verdict: a label-revenue target frozen when recording starts, judged once the album's
+   * earning weeks (and, in a CEO run, its own tour) are over.
+   */
+  const ALBUM_VERDICT = {
+    // Target: the largest of a floor and shares of the artist's value, their last album's label
+    // revenue and this album's total investment, rounded to $100.
+    target: { floor: 4000, value: 0.75, prior: 0.95, budget: 0.65, round: 100 },
+    // CEO runs: the net of the album's own tour counts toward the target at this share, and the
+    // verdict waits for a tour still on the road, at most this many weeks past the earning weeks.
+    tourShare: 1,
+    tourWaitWeeks: 26,
+    met: { morale: 8, reputation: 2 },
+    // A miss costs base + shortfall × scale (the shortfall is 1 − revenue ÷ target).
+    missed: { morale: [8, 20], reputation: [2, 6], fame: [1, 5], momentum: 10 },
+    // CEO runs: an album at this quality or more that falls short is a critics' record.
+    critics: { quality: 90, morale: 4 },
+  };
   const data = {
+    ALBUM_VERDICT,
     DEBT,
     GENRES,
     ROLES,

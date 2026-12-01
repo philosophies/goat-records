@@ -58,7 +58,7 @@ When you release an album, critics, fans and the market rate it. Those ratings s
 
 ## Selling records
 
-Albums sell for about 12 weeks after release and chart on the Top 300. Chart milestones raise your fame.
+Albums sell for about 12 weeks after release and chart on the Top 300. Chart milestones raise your fame. Each album has a revenue target, set when recording starts and judged when its run (and its tour) is over. Meeting it lifts the artist's morale; missing it costs morale, reputation and fame, unless the album is a great record, which only disappoints the artist a little.
 
 Your team answers each album's check-ins for you: a playlist offer, a mixed reception, a deluxe edition, an encore. Choose how it spends in the office's **Team** section:
 

@@ -58,6 +58,7 @@
     TOUR_MODES,
     CAREER_XP,
     CAREER_NAMES,
+    ALBUM_VERDICT: V,
   } = D;
   function level(a) {
     const long = api.artistLevel?.(a);
@@ -1697,7 +1698,11 @@
     const value = artistValue(a),
       prior = previous?.total || 0;
     return {
-      target: Math.round(Math.max(4000, value * 0.75, prior * 0.95, budget * 0.65) / 100) * 100,
+      target:
+        Math.round(
+          Math.max(V.target.floor, value * V.target.value, prior * V.target.prior, budget * V.target.budget) /
+            V.target.round,
+        ) * V.target.round,
       artistValue: value,
       previousRevenue: prior,
       previousTitle: previous?.title || null,
@@ -1725,42 +1730,71 @@
     s.roadRevision = 4;
     return s;
   }
+  /** The net of an album's own tours so far (CEO runs), and whether one is still on the road. */
+  function albumTourNet(s, p) {
+    const tours = s.company ? s.tours.filter((t) => t.album === p.id) : [];
+    return {
+      net: tours.reduce((n, t) => n + (t.net || 0), 0),
+      onRoad: tours.some((t) => t.status === "active"),
+    };
+  }
+  /** What counts toward an album's target: its label revenue, plus its tour's net in a CEO run. */
+  function albumCredit(s, p) {
+    const tour = albumTourNet(s, p);
+    return { revenue: p.total, tourNet: tour.net, total: p.total + Math.max(0, tour.net) * V.tourShare };
+  }
   function assessAlbums(s) {
     for (const p of s.albums) {
       const e = p.expectation;
       if (!p.released || !e || e.assessed || p.age < p.salesWeeks || p.lastSalesWeek === s.week) continue;
+      // Wait for the album's own tour to come home, within limits.
+      if (albumTourNet(s, p).onRoad && p.age < p.salesWeeks + V.tourWaitWeeks) continue;
+      const credit = albumCredit(s, p);
       e.assessed = true;
       e.actual = p.total;
+      if (s.company) e.tourNet = credit.tourNet;
       const a = s.artists.find((a) => a.id === p.artist),
-        ratio = p.total / e.target;
+        ratio = credit.total / e.target,
+        earned = credit.total > p.total ? `$${credit.total} with its tour` : `$${p.total}`;
       if (ratio >= 1) {
         e.status = "met";
         if (a) {
-          a.morale = clamp(a.morale + 8);
-          a.reputation = clamp(a.reputation + 2);
+          a.morale = clamp(a.morale + V.met.morale);
+          a.reputation = clamp(a.reputation + V.met.reputation);
         }
-        s.reputation = clamp(s.reputation + 2);
+        s.reputation = clamp(s.reputation + V.met.reputation);
         log(
           s,
-          `${p.title} met its $${e.target} label-revenue expectation. Artist morale +8; artist and label reputation +2.`,
+          `${p.title} met its $${e.target} expectation (${earned}). Artist morale +${V.met.morale}; artist and label reputation +${V.met.reputation}.`,
+        );
+      } else if (s.company && p.quality >= V.critics.quality) {
+        // A great record that did not sell: the critics' favourite, a quiet disappointment.
+        e.status = "critics";
+        e.penalties = { morale: V.critics.morale, reputation: 0, fame: 0 };
+        if (a) a.morale = clamp(a.morale - V.critics.morale);
+        log(
+          s,
+          `${p.title} is a critics' record: ${earned} against $${e.target}. ${a ? a.name : "The artist"} hoped for more (morale −${V.critics.morale}).`,
         );
       } else {
-        const morale = Math.ceil(8 + (1 - ratio) * 20),
-          rep = Math.ceil(2 + (1 - ratio) * 6),
-          fame = Math.ceil(1 + (1 - ratio) * 5);
+        const short = 1 - ratio,
+          cost = ([base, scale]) => Math.ceil(base + short * scale),
+          morale = cost(V.missed.morale),
+          rep = cost(V.missed.reputation),
+          fame = cost(V.missed.fame);
         e.status = "underperformed";
         e.penalties = { morale, reputation: rep, fame };
         if (a) {
           a.morale = clamp(a.morale - morale);
           a.reputation = clamp(a.reputation - rep);
           a.fame = clamp(a.fame - fame);
-          a.momentum = clamp((a.momentum || 0) - 10);
+          a.momentum = clamp((a.momentum || 0) - V.missed.momentum);
         }
         s.reputation = clamp(s.reputation - rep);
         s.fame = Math.max(0, s.fame - fame);
         log(
           s,
-          `${p.title} underperformed: $${p.total} / $${e.target}. Morale −${morale}, artist & label reputation −${rep}, fame −${fame}.`,
+          `${p.title} underperformed: ${earned} / $${e.target}. Morale −${morale}, artist & label reputation −${rep}, fame −${fame}.`,
         );
       }
     }
@@ -3029,6 +3063,8 @@
     TOUR_MODES,
     onTour,
     albumExpectation,
+    albumCredit,
+    ALBUM_VERDICT: V,
     popularAlbum,
     tourQuote,
     startTour,

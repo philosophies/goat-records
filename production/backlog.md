@@ -772,3 +772,55 @@ Done when: every story and company card choice has its outcome lines, a test che
 Files: `design/drama-review.md`
 Do: Review the play report and the game's drama for what keeps a player going, with the fixes recommended.
 Done when: the owner has the review and its proposed tasks.
+
+## From the drama review, approved 2026-12-01
+
+### [x] T95 · Judge albums by quality and the whole campaign
+
+Files: `src/data/campaign.js`, `src/engine.js`, `src/app.js`, `docs/rules.md`, tests
+Do: The album target counts the net of the album's own tour in full and scales with the quality forecast. An album at quality 90 or more that still falls short is a critics' record: morale −4 and no reputation or fame loss. The verdict's numbers move to a data table.
+Done when: a quality-99 album whose tour clears the target is met; the penalties match the table; the rules state the new verdict.
+
+### [ ] T96 · A floor under the drama
+
+Files: `src/data/stories.js`, `src/systems/stories.js`, `src/systems/events.js`, tests
+Do: Each week without a card raises the story chance, until a card is certain by the fourth quiet week; a company event that is due soon may come early in that week. Context rules still apply.
+Done when: in the balance sample no gap between cards is longer than five weeks after week 8, and cards a week stay near one.
+
+### [ ] T99 · Fewer approval cards
+
+Files: `src/systems/board.js`, `src/data/board.js`, tests
+Do: A payment the board's budget still covers is approved without a card and says so in the headline; a card appears only when the payment would break the budget.
+Done when: approval cards fall by at least half in the balance sample.
+
+### [ ] T98 · Phase 3 within reach
+
+Files: `src/data/company.js`, `src/ui/company.js`, `docs/rules.md`, tests
+Do: Phase 3 needs 6 releases instead of 8, and the week's summary names the phase goals still missing.
+Done when: no balance policy reaches phase 3 before week 70, and the missing goals show on the street.
+
+### [ ] T97 · Setups and payoffs
+
+Files: `src/data/story-*.js`, `src/data/outcomes.js`, tests
+Do: About 20 follow-up beats, 5 to 11 weeks after a choice, on the most-seen stories, so choices come back; each with its outcome lines.
+Done when: the beats play in the story suite and each has outcome lines.
+
+## Owner requests of 2026-12-01 (visuals)
+
+### [ ] T100 · Higher-resolution art
+
+Files: `src/ui/*.js`, `styles/*.css`, tests
+Do: Draw people, floor icons and street details on a finer pixel grid, sharp on high-density screens.
+Done when: screenshots at desktop and phone sizes show the finer art, with no console errors.
+
+### [ ] T101 · Reimagined graphics
+
+Files: `src/ui/street.js`, `src/ui/lot.js`, `styles/street.css`, `styles/lot.css`
+Do: New art for the street, buildings, rooms and sky in the West Coast look, with day and night.
+Done when: screenshots show the new street at every building grade, desktop and phone.
+
+### [ ] T102 · The look follows the era
+
+Files: `src/data/eras.js`, `src/ui/street.js`, `styles/*.css`, tests
+Do: Each music era restyles the street and interface: colours, signage, billboards and props of the time.
+Done when: a harness renders each era's look and screenshots show all four.
