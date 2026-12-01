@@ -21,7 +21,7 @@ Read the [full rules](docs/rules.md) and [version history](CHANGELOG.md).
 
 ## Saves
 
-Progress autosaves in the browser. Use **Export save** for a backup and **Import save** to restore one. When loading a classic save, you can continue with its original rules or convert it to CEO mode. The conversion keeps your label's history and makes the original available through **Export classic backup**.
+Progress autosaves in the browser. Use **Export save** for a backup and **Import save** to restore one. When loading a classic save, you can continue in classic mode, which opens the 1.1 game kept unchanged in `classic/`, or convert it to CEO mode. The conversion keeps your label's history and makes the original available through **Export classic backup**.
 
 **New label** starts a new company under the name you choose.
 

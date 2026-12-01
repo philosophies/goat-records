@@ -727,11 +727,12 @@ Files: `tests/ceo-balance.cjs`, a new invariant suite, `src/app.js`, `src/ui/pho
 Do: Bot runs check every week that cash is a number, no album is stuck, the decision queue clears and no CEO text mentions days; they report each income source's share. A **Copy play report** button in Settings copies the save and the last year of events and cash.
 Done when: the checks pass on 12 seeds, a broken album trips the stuck check, and the report button has a harness.
 
-### [ ] T88 · Classic in its own build
+### [~] T88 · Classic in its own build
 
 Files: `classic/`, `src/engine.js`, `src/app.js`, `src/ui/*.js`, `index.html`, `sw.js`, tests
 Do: The v1.1.0 game files live unchanged in `classic/`. A save without `s.company` opens there. The main engine and interface drop their classic paths and the day-based tour code.
 Done when: the classic fingerprint matches on the frozen copy, old saves open in it, all suites pass and the engine is much smaller.
+Note: the frozen build, the hand-off and its checks are done. Removing the classic paths from the engine and interface comes after T89–T91, which change more for players; the play checks already catch day counts in CEO text meanwhile.
 
 ### [ ] T89 · About one stop a week
 

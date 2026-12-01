@@ -17,7 +17,9 @@ let state,
   sound = false,
   saveOK = true,
   startupSave,
-  pendingSave;
+  pendingSave,
+  classicStartup = null,
+  classicOpened = false;
 try {
   startupSave = localStorage.getItem("side-a-save-v1");
   state = JSON.parse(startupSave);
@@ -35,6 +37,8 @@ try {
   saveOK = false;
 }
 function save() {
+  // A classic save in storage stays untouched until the player chooses what to do with it.
+  if (classicStartup || classicOpened) return;
   try {
     localStorage.setItem("side-a-save-v1", JSON.stringify(state));
     saveOK = true;
@@ -1294,11 +1298,25 @@ function offerLoadedSave(parsed, raw, imported) {
   $("loadSaveDialog").showModal();
   render();
 }
+/** Classic saves play in the frozen 1.1 build in classic/, which reads the same browser save. */
+function openClassic(raw) {
+  try {
+    localStorage.setItem("side-a-save-v1", raw);
+  } catch {
+    $("message").textContent = "Browser storage is unavailable, so classic mode cannot open this save.";
+    return;
+  }
+  pendingSave = null;
+  $("loadSaveDialog").close();
+  classicOpened = true;
+  if (typeof location !== "undefined" && location.assign) location.assign("classic/index.html");
+}
 function acceptLoadedSave(convert) {
   if (!pendingSave) return;
   act(() => {
     const { parsed, raw } = pendingSave;
     const next = convert ? G.convertClassicSave(parsed) : parsed;
+    if (next.company) classicStartup = null;
     if (convert) {
       try {
         localStorage.setItem("goat-records-classic-backup", raw);
@@ -1306,7 +1324,10 @@ function acceptLoadedSave(convert) {
       } catch {
         downloadSave(raw, `goat-records-classic-week-${parsed.week}.json`);
       }
-    } else if (!next.company) next.classicMode = true;
+    } else if (!next.company) {
+      openClassic(raw);
+      return;
+    }
     if (pendingSave.legacyProfile && typeof GoatLegacy !== "undefined")
       GoatLegacy.importProfile(pendingSave.legacyProfile);
     state = next;
@@ -1358,6 +1379,11 @@ if (!validSave(state)) {
   state = G.create();
   startupSave = null;
 }
+// A classic save waits for the player's choice; this build only runs CEO labels.
+if (startupSave && !state.company) {
+  classicStartup = state;
+  state = G.create();
+}
 G.migrate(state);
 if (!validProductionSave(state) || !G.validManagementSave(state) || !G.validRoadSave(state)) {
   rejectedSave = true;
@@ -1383,13 +1409,8 @@ if (typeof window !== "undefined") {
 }
 refreshClassicBackupButton();
 GoatClock.init(state.week === 1 && !state.artists.length && !state.albums.length);
-if (
-  startupSave &&
-  !state.company &&
-  !state.classicMode &&
-  typeof $("loadSaveDialog").showModal === "function"
-)
-  offerLoadedSave(state, startupSave, false);
+if (classicStartup && typeof $("loadSaveDialog").showModal === "function")
+  offerLoadedSave(classicStartup, startupSave, false);
 else {
   save();
   restorePanel(panelHistory?.state?.goatPanel);

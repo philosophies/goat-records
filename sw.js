@@ -1,6 +1,6 @@
 // Change the cache version whenever a shipped shell file changes.
 const CACHE_PREFIX = "goat-records-shell-";
-const CACHE_NAME = CACHE_PREFIX + "27";
+const CACHE_NAME = CACHE_PREFIX + "28";
 const APP_SHELL = [
   "index.html",
   "icons/goat-512.png",
@@ -97,6 +97,40 @@ const APP_SHELL = [
   "src/ui/delegation.js",
   "src/ui/clock.js",
   "src/app.js",
+  // Classic mode: the frozen 1.1 game.
+  "classic/index.html",
+  "classic/styles/style.css",
+  "classic/styles/production.css",
+  "classic/styles/management.css",
+  "classic/styles/road.css",
+  "classic/styles/industry.css",
+  "classic/styles/activities.css",
+  "classic/styles/hq.css",
+  "classic/styles/campaign.css",
+  "classic/styles/locations.css",
+  "classic/styles/promotion.css",
+  "classic/styles/shell.css",
+  "classic/styles/lot.css",
+  "classic/styles/places.css",
+  "classic/src/data/core.js",
+  "classic/src/data/label.js",
+  "classic/src/data/campaign.js",
+  "classic/src/data/locations.js",
+  "classic/src/data/promotion.js",
+  "classic/src/systems/label.js",
+  "classic/src/systems/campaign.js",
+  "classic/src/systems/locations.js",
+  "classic/src/systems/promotion.js",
+  "classic/src/engine.js",
+  "classic/src/ui/registry.js",
+  "classic/src/ui/label-ui.js",
+  "classic/src/ui/campaign.js",
+  "classic/src/ui/locations.js",
+  "classic/src/ui/promotion.js",
+  "classic/src/ui/lot.js",
+  "classic/src/ui/places.js",
+  "classic/src/ui/clock.js",
+  "classic/src/app.js",
 ];
 
 const scope = self.registration.scope;
