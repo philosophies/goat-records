@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T90 a short player guide
-**Next step:** Build T90, then the rest of T88 (removing classic paths). design/spine.md is the reference.
+**Current task:** T88 removing classic paths from the engine
+**Next step:** Finish T88: remove classic paths and day-based tour code from the engine and interface, moving classic-only assertions to the frozen build. design/spine.md is the reference.
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

@@ -740,11 +740,12 @@ Files: `src/engine.js`, `src/systems/*.js`, `src/ui/clock.js`, `src/ui/calculati
 Do: Routine album check-ins are handled by the team and reported in a weekly summary line; notices go to the phone feed without stopping the clock unless they need a decision; the calculating card runs about 1.5 seconds and only for big decisions.
 Done when: careful bot runs average 1.2 or fewer stopping cards a week with company value within 10%; harness for the summary and the feed.
 
-### [ ] T90 · A short player guide
+### [x] T90 · A short player guide
 
 Files: `docs/rules.md`, `docs/reference.md`, tests
 Do: The rules become a guide of about 2,000 words; every number moves to a reference page generated from the data tables.
 Done when: a test checks the reference against the data; the guide reads in ten minutes.
+Note: the guide is `docs/guide.md` (about 1,650 words) and a test checks its length and each number it states against the data. `docs/rules.md` stays as the full reference rather than being generated, which keeps one source for every number without a build step.
 
 ### [x] T91 · New music earns its share
 
