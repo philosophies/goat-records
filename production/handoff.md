@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-12-01
 **Branch:** `main`
-**Current task:** t101-reimagined-graphics merged
-**Next step:** T102: the look follows the era
+**Current task:** t102-era-looks merged
+**Next step:** Owner review of the visuals and the open balance questions
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

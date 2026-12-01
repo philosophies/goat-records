@@ -164,6 +164,7 @@
       validSave,
       api: {
         ERAS,
+        ERA_LOOKS: D.ERA_LOOKS || {},
         ERA_RULES: R,
         eraYears,
         currentEra,
