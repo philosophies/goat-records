@@ -75,8 +75,4 @@ assert.match(screen(), /Refusing costs 10 standing with Rivals Inc/);
 click({ action: "vaultDecline", id: String(run("state.company.catalog.offers[0].id")) });
 assert.equal(run("state.rivalCompanies.find((c) => c.id === state.company.rivals[0].id).relationship"), -10);
 
-// Classic runs keep the plain trophy case.
-run(`state = G.create(64, { ceo: false }); save(); render();`);
-assert.equal(run("G.vaultInfo(state)"), null);
-
 console.log("Vault interface harness passed.");

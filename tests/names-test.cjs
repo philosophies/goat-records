@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 // People's names: a larger pool, and no two people at the label share a name.
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js"),
@@ -54,23 +55,8 @@ test("New names are a first and a last name, with no number on the end", () => {
   for (const p of people(s)) assert.match(p.name, /^[A-Z][a-z]+ [A-Z][a-z]+$/, p.name);
 });
 
-test("Classic runs: repeated scouting and staff drives never repeat a name", () => {
-  for (const seed of [1, 2, 3, 4, 5]) {
-    const s = G.create(seed, { ceo: false });
-    s.cash = 1e7;
-    s.reputation = 90;
-    for (let i = 0; i < 40; i++) {
-      G.paidScout(s, i % 3);
-      if (i % 4 === 0 && s.artists.length < G.slots(s)) G.sign(s, s.candidates[0].id, 1);
-      for (const role of Object.keys(D.ROLES)) G.recruitmentDrive(s, role, 0);
-      if (i === 5) for (const role of Object.keys(D.ROLES)) G.hire(s, role, s.staffCandidates[role][0].id);
-      assertUnique(s, `seed ${seed}, round ${i}`);
-    }
-  }
-});
-
 test("A batch of prospects never repeats a name, even inside the same search", () => {
-  const s = G.create(9, { ceo: false });
+  const s = quiet(9, { phase: 6 });
   s.cash = 1e7;
   for (let i = 0; i < 200; i++) {
     G.paidScout(s, 2);
@@ -79,7 +65,7 @@ test("A batch of prospects never repeats a name, even inside the same search", (
 });
 
 test("A name already taken is skipped for the next free one", () => {
-  const s = G.create(12, { ceo: false });
+  const s = quiet(12, { phase: 6 });
   s.cash = 1e6;
   const peek = clone(s);
   G.paidScout(peek, 0);
@@ -117,7 +103,7 @@ test("CEO runs: artists, staff, executives, team members and directors never sha
 });
 
 test("Saves with numbered names from earlier versions still load and keep their names", () => {
-  const s = G.create(30, { ceo: false });
+  const s = quiet(30);
   s.candidates[0].name = "Sage Rivers 2";
   const copy = clone(s);
   G.migrate(copy);

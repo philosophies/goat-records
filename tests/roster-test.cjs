@@ -185,13 +185,4 @@ test("Older CEO saves give artists the tier they have earned, within the slots",
   assert.equal(G.validSystemsSave(copy), false);
 });
 
-test("Classic saves have no tiers", () => {
-  const s = G.create(14, { ceo: false });
-  s.cash = 1e6;
-  s.reputation = 90;
-  G.sign(s, s.candidates[0].id, 1);
-  assert.equal(s.artists[0].tier, undefined);
-  assert.equal(G.tierBlocks(s, s.artists[0], "budget", 12000), null);
-});
-
 console.log(`${count} roster tests passed.`);

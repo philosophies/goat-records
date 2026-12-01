@@ -39,7 +39,7 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
 const run = (code) => vm.runInContext(code, context);
 const saved = () => JSON.parse(stored);
 function click(data) {
@@ -48,10 +48,7 @@ function click(data) {
 
 const html = (id) => element(id).innerHTML;
 
-assert.equal(element("phoneButton").hidden, true, "no phone in a classic run");
-click({ tab: "phone" });
-assert.equal(element("drawer").hidden, true, "the phone does not open in a classic run");
-
+const beforeCancel = stored;
 element("reset").onclick();
 assert.equal(element("newLabelDialog").open, true);
 assert.match(
@@ -71,7 +68,7 @@ assert.doesNotMatch(
 );
 element("cancelNewLabel").onclick();
 assert.equal(element("newLabelDialog").open, false);
-assert.equal(saved().company, undefined);
+assert.equal(stored, beforeCancel, "cancelling leaves the label as it was");
 element("reset").onclick();
 element("newLabelName").value = "Test Records";
 element("newLabelForm").onsubmit({ preventDefault() {} });

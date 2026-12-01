@@ -13,7 +13,7 @@ function clockReasons(state, ui = {}) {
   if (state.finished) out.push("run complete");
   if (state.event)
     out.push(
-      state.event.type === "tourDay" || state.event.type === "tour"
+      state.event.type === "tour"
         ? "tour decision"
         : state.event.type === "awards"
           ? "awards night"
@@ -49,7 +49,7 @@ function clockReasons(state, ui = {}) {
 /** Notices that stop the clock. In CEO runs those that need no answer become news headlines (T89). */
 function stoppingNotices(s) {
   const list = s.notifications || [],
-    stop = s.company && typeof G !== "undefined" && G.ROUTINE?.stopKinds;
+    stop = typeof G !== "undefined" && G.ROUTINE?.stopKinds;
   return stop ? list.filter((n) => stop.includes(n.kind)) : list;
 }
 
@@ -118,24 +118,16 @@ const GoatClock = {
   current() {
     return clockState(state, this.ui());
   },
-  /**
-   * Day of the label week, shown in the top bar in classic runs (where a tour plays a day at a time).
-   * CEO runs count only weeks; there it only sets the street's light, from the clock's place in the week.
-   */
+  /** The clock's place in the week, 1 to 7: it only sets the street's light; time counts in weeks. */
   day() {
-    if (!state.company && state.tours.some((t) => t.status === "active"))
-      return Math.min(7, state.event?.type === "tourDay" ? state.tourDayInWeek : state.tourDayInWeek + 1);
-    if (state.event?.type === "tourDay") return Math.max(1, Math.min(7, state.tourDayInWeek));
-    return Math.min(7, Math.max(1 + Math.floor(this.progress * 7), (state.tourDayInWeek || 0) + 1));
+    return Math.min(7, 1 + Math.floor(this.progress * 7));
   },
-  /** Keeps the clock's place in the week in step with days already played on tour. */
+  /** Starts the clock's place in the week over when the week changes. */
   sync() {
     if (state.week !== this.week) {
       this.week = state.week;
       this.progress = 0;
     }
-    const played = (state.tourDayInWeek || 0) / 7;
-    if (this.progress < played) this.progress = played;
   },
   /** Called after every render with the page's own reasons to hold time. */
   update(blockers) {

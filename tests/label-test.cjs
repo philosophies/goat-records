@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 // Label ranks, album themes and combos, and the headquarters floor plan.
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
@@ -8,7 +9,7 @@ function test(name, fn) {
   count++;
 }
 function label(seed = 7) {
-  const s = G.create(seed, { ceo: false });
+  const s = quiet(seed);
   s.cash = 500000;
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
@@ -42,70 +43,6 @@ function finish(s, p) {
   }
   assert.ok(p.released);
 }
-
-test("New labels start as a Bedroom Label with six starter themes and an empty lot", () => {
-  const s = G.create(1, { ceo: false });
-  assert.equal(G.rank(s), 1);
-  assert.equal(G.rankInfo(s).name, "Bedroom Label");
-  assert.deepEqual(G.lotSize(s), [3, 2]);
-  assert.equal(s.themes.length, 6);
-  assert.equal(s.hq.facilities.length, 0);
-  assert.equal(G.themeSlots(s), 1);
-});
-
-test("Older saves keep the rank their fame had already earned", () => {
-  const s = G.create(2, { ceo: false });
-  for (const k of ["rank", "themes", "themeLog", "combos", "hq", "rankUps", "discoverySeed", "labelRevision"])
-    delete s[k];
-  s.fame = 120;
-  assert.ok(G.validLabelSave(s));
-  G.migrate(s);
-  assert.equal(G.rank(s), 3);
-  assert.equal(G.slots(s), 4);
-  assert.equal(s.themes.length, 6);
-});
-
-test("Rank-ups need every requirement, happen at the weekly settlement and grant themes", () => {
-  const { s } = label(3);
-  s.fame = 500;
-  G.advance(s);
-  assert.equal(G.rank(s), 1, "fame alone is not enough");
-  for (let i = 0; i < 2; i++) s.albums.push({ id: 900 + i, released: true, chart: { best: null } });
-  G.buildFacility(s, "writers", 0, 0);
-  const known = s.themes.length;
-  while (s.event) G.choose(s, 2);
-  G.advance(s);
-  assert.equal(G.rank(s), 2);
-  assert.equal(s.themes.length, known + 2);
-  assert.equal(s.rankUps.at(-1).rank, 2);
-  s.fame = 0;
-  while (s.event) G.choose(s, 2);
-  G.advance(s);
-  assert.equal(G.rank(s), 2, "rank is never lost");
-});
-
-test("Rank status reports each requirement, including chart peak where lower is better", () => {
-  const s = G.create(4, { ceo: false });
-  s.rank = 2;
-  s.albums.push({ id: 1, released: true, chart: { best: 55 } });
-  let row = G.rankStatus(s).checks.find((c) => c.key === "chartPeak");
-  assert.deepEqual([row.have, row.need, row.met], [55, 40, false]);
-  s.albums[0].chart.best = 12;
-  row = G.rankStatus(s).checks.find((c) => c.key === "chartPeak");
-  assert.equal(row.met, true);
-});
-
-test("Albums accept only discovered themes, one at first and two from Rising Label", () => {
-  const { s, a } = label(5);
-  assert.throws(() => album(s, a, ["Storms"]), /not been discovered/);
-  assert.throws(() => album(s, a, ["Heartbreak", "Hometown"]), /one theme/);
-  const before = JSON.stringify(s);
-  assert.throws(() => album(s, a, ["Heartbreak", "Heartbreak"]));
-  assert.equal(JSON.stringify(s), before, "rejected plans change nothing");
-  s.rank = 3;
-  const p = album(s, a, ["Heartbreak", "Hometown"]);
-  assert.deepEqual(p.themes, ["Heartbreak", "Hometown"]);
-});
 
 test("Albums without a theme still record, for older projects and scripted play", () => {
   const { s, a } = label(6);
@@ -160,142 +97,8 @@ test("Repeating a combo builds experience but recent repeats cost Reach", () => 
   assert.equal(part(preview(s, second, 4), "Familiar combo"), undefined, "the penalty fades after 26 weeks");
 });
 
-test("Facilities respect rank, lot bounds, occupied tiles and one of each", () => {
-  const s = G.create(11, { ceo: false });
-  s.cash = 500000;
-  assert.throws(() => G.buildFacility(s, "mix", 0, 0), /rank 2/);
-  assert.throws(() => G.buildFacility(s, "writers", 3, 0), /outside/);
-  G.buildFacility(s, "writers", 0, 0);
-  assert.equal(s.cash, 500000 - 4000);
-  assert.throws(() => G.buildFacility(s, "vocal", 0, 0), /occupied/);
-  assert.throws(() => G.buildFacility(s, "writers", 1, 0), /already built/);
-  s.rank = 2;
-  G.buildFacility(s, "mix", 3, 1);
-  assert.ok(G.facilityAt(s, 3, 1));
-});
-
-test("Facility upkeep joins weekly overhead and scales with level", () => {
-  const s = G.create(12, { ceo: false });
-  s.cash = 500000;
-  const base = G.upkeep(s);
-  G.buildFacility(s, "writers", 0, 0);
-  assert.equal(G.upkeep(s), base + 50);
-  G.upgradeFacility(s, "writers");
-  assert.equal(G.upkeep(s), base + 100);
-});
-
-test("Upgrades cost build price × current level and stop at level 3", () => {
-  const s = G.create(13, { ceo: false });
-  s.cash = 500000;
-  G.buildFacility(s, "vocal", 1, 1);
-  let cash = s.cash;
-  G.upgradeFacility(s, "vocal");
-  assert.equal(cash - s.cash, 5000);
-  cash = s.cash;
-  G.upgradeFacility(s, "vocal");
-  assert.equal(cash - s.cash, 10000);
-  assert.throws(() => G.upgradeFacility(s, "vocal"), /top level/);
-});
-
-test("Facilities add their stage bonus to the matching production stage", () => {
-  const { s, a } = label(14);
-  G.buildFacility(s, "writers", 0, 0);
-  G.upgradeFacility(s, "writers");
-  const p = album(s, a, ["Hometown"]);
-  assert.equal(part(preview(s, p, 1), "Headquarters").value, 4);
-  assert.equal(part(preview(s, p, 2), "Headquarters"), undefined);
-});
-
-test("Neighboring facilities unlock their pairing; diagonals do not", () => {
-  const { s, a } = label(15);
-  G.buildFacility(s, "writers", 0, 0);
-  G.buildFacility(s, "lounge", 1, 1);
-  assert.equal(G.activeSynergies(s).length, 0);
-  G.moveFacility(s, "lounge", 1, 0);
-  assert.deepEqual(
-    G.activeSynergies(s).map((x) => x.name),
-    ["Late-night sessions"],
-  );
-  const p = album(s, a, ["Hometown"]);
-  const hq = part(preview(s, p, 1), "Headquarters");
-  assert.equal(hq.value, 4);
-  assert.match(hq.name, /Late-night sessions/);
-});
-
-test("Moving onto a built tile swaps the two facilities and costs the move fee", () => {
-  const s = G.create(16, { ceo: false });
-  s.cash = 500000;
-  G.buildFacility(s, "writers", 0, 0);
-  G.buildFacility(s, "vocal", 2, 1);
-  const cash = s.cash;
-  G.moveFacility(s, "writers", 2, 1);
-  assert.equal(cash - s.cash, G.HQ.moveCost);
-  assert.equal(G.facilityAt(s, 2, 1).id, "writers");
-  assert.equal(G.facilityAt(s, 0, 0).id, "vocal");
-});
-
-test("Shops earn from label fame, the Fan district pairing adds 30%, and archives pay only after a run ends", () => {
-  const s = G.create(17, { ceo: false });
-  s.cash = 500000;
-  s.rank = 3;
-  s.fame = 100;
-  G.buildFacility(s, "merch", 0, 0);
-  assert.equal(G.hqIncome(s).shops, 60 + 120);
-  G.buildFacility(s, "bar", 2, 2);
-  assert.equal(G.hqIncome(s).shops, 180 + 250);
-  G.moveFacility(s, "bar", 1, 0);
-  assert.equal(G.hqIncome(s).shops, Math.round(430 * 1.3));
-  s.rank = 4;
-  G.buildFacility(s, "archive", 3, 2);
-  s.albums.push({ id: 1, released: true, quality: 80, age: 6, salesWeeks: 12, chart: {} });
-  assert.equal(G.hqIncome(s).residual, 0);
-  s.albums[0].age = 12;
-  assert.equal(G.hqIncome(s).residual, 40);
-});
-
-test("Shop takings stop rising past the fame cap and the archive pays on the best albums only", () => {
-  const { s } = label(16);
-  s.cash = 10 ** 7;
-  s.rank = 4;
-  G.buildFacility(s, "merch", 0, 0);
-  s.fame = G.HQ.incomeFameCap;
-  const atCap = G.hqIncome(s).shops;
-  s.fame = G.HQ.incomeFameCap * 10;
-  assert.equal(G.hqIncome(s).shops, atCap);
-  G.buildFacility(s, "archive", 3, 2);
-  for (let i = 0; i < G.HQ.residualAlbums + 10; i++)
-    s.albums.push({
-      id: 100 + i,
-      released: true,
-      quality: i < 10 ? 10 : 80,
-      age: 20,
-      salesWeeks: 12,
-      chart: {},
-    });
-  const archive = G.FACILITIES.find((f) => f.id === "archive");
-  assert.equal(G.hqIncome(s).residual, Math.round(archive.residual * 80 * G.HQ.residualAlbums));
-});
-
-test("The Artist Lounge restores morale and inspiration for idle artists only", () => {
-  const { s, a } = label(18);
-  G.sign(s, s.candidates[0].id);
-  const b = s.artists[1];
-  Object.assign(b, { genre: "Pop", inspiration: 80, energy: 100 });
-  G.buildFacility(s, "lounge", 0, 0);
-  album(s, b, []);
-  Object.assign(a, { morale: 50, inspiration: 30 });
-  b.morale = 50;
-  while (s.event) G.choose(s, 2);
-  for (const p of s.albums) if (!p.production.review) G.decideStage(s, p.id, 0);
-  for (const p of s.albums) G.continueProduction(s, p.id);
-  G.advance(s);
-  assert.equal(a.morale, 54, "engine +2, lounge +2");
-  assert.equal(a.inspiration, 42, "engine +10, lounge +2");
-  assert.equal(b.morale, 50, "recording artist does not visit the lounge");
-});
-
 test("Theme discovery uses its own random stream and stops when every theme is known", () => {
-  const s = G.create(19, { ceo: false }),
+  const s = quiet(19),
     seed = s.seed;
   const t = G.discoverTheme(s, "test");
   assert.ok(s.themes.includes(t));
@@ -305,34 +108,8 @@ test("Theme discovery uses its own random stream and stops when every theme is k
   assert.equal(G.discoverTheme(s, "test"), null);
 });
 
-test("A Writers' Room finds new themes over time", () => {
-  const s = G.create(20, { ceo: false });
-  s.cash = 500000;
-  G.buildFacility(s, "writers", 0, 0);
-  G.upgradeFacility(s, "writers");
-  G.upgradeFacility(s, "writers");
-  for (let i = 0; i < 30; i++) {
-    while (s.event) G.choose(s, 2);
-    G.advance(s);
-  }
-  assert.ok(s.themes.length > 6);
-  assert.ok(s.themeLog.some((x) => x.source === "Writers' Room"));
-});
-
-test("The Talent Academy raises the development ceiling and lowers its fee", () => {
-  const { s, a } = label(21);
-  a.potential = 100;
-  a.talent = 60;
-  s.rank = 5;
-  const before = G.trainingInfo(s, a);
-  G.buildFacility(s, "academy", 0, 0);
-  const after = G.trainingInfo(s, a);
-  assert.equal(after.cost, Math.round(before.cost * 0.85));
-  assert.equal(after.cap, before.cap + 3);
-});
-
 test("Imported saves with broken label data are rejected", () => {
-  const s = G.create(22, { ceo: false });
+  const s = quiet(22);
   s.cash = 100000;
   G.buildFacility(s, "writers", 0, 0);
   assert.ok(G.validLabelSave(s));
@@ -351,7 +128,7 @@ test("Imported saves with broken label data are rejected", () => {
 });
 
 test("Older saves list the player's label as Goat Records in past award results", () => {
-  const s = G.create(23, { ceo: false });
+  const s = quiet(23);
   s.awardPrograms[1] = {
     year: 1,
     entries: {},
@@ -372,4 +149,4 @@ test("Older saves list the player's label as Goat Records in past award results"
   assert.equal(rival.label, "Goldline");
 });
 
-console.log(`${count} label rank, theme and headquarters tests passed.`);
+console.log(`${count} label theme and name tests passed.`);

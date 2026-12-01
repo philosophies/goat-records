@@ -96,15 +96,6 @@ test("Locked places and ads name the phase they open at", () => {
   const s = ceo(1),
     label = G.ladderLabel(s, 3);
   assert.equal(label, `phase 3 (${G.PHASES[2].name})`);
-  const classic = G.create(8, { ceo: false });
-  assert.equal(G.ladderLabel(classic, 3), `label rank 3 (${G.RANKS[2].name})`);
-});
-
-test("Classic saves keep the classic rank and yearly goals", () => {
-  const s = G.create(8, { ceo: false });
-  assert.equal(G.rank(s), 1);
-  assert.equal(G.slots(s), G.RANKS[0].slots);
-  assert.ok(G.currentGoal(s));
 });
 
 console.log(`${count} ladder tests passed.`);

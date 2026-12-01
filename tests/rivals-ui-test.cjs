@@ -76,8 +76,4 @@ click({ tab: "rivals" });
 assert.match(screen(), /in a feud/);
 assert.match(screen(), /both labels sell 5% more/);
 
-// Classic runs have no rivals screen content.
-run(`state = G.create(31, { ceo: false }); save(); render();`);
-assert.equal(run("G.rivalsInfo(state).length"), 0);
-
 console.log("Rivals interface harness passed.");

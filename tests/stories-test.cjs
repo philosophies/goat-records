@@ -154,7 +154,7 @@ test("a paid choice that needs board approval keeps the card for afterwards", ()
   assert.equal(s.eventQueue[0], card, "the story card waits behind the approval");
 });
 
-test("saves keep story state and refuse broken ones; classic runs have none", () => {
+test("saves keep story state and refuse broken ones", () => {
   const { s } = label();
   playAndChoose(s, "first-hit", 0);
   assert.ok(G.validSystemsSave(roundTrip(s)));
@@ -164,13 +164,6 @@ test("saves keep story state and refuse broken ones; classic runs have none", ()
   const old = roundTrip(s);
   delete old.company.stories;
   assert.ok(G.validSystemsSave(old));
-  const c = G.create(61, { ceo: false });
-  for (let w = 0; w < 20; w++) {
-    while (c.event) G.choose(c, 0);
-    G.advance(c);
-  }
-  assert.equal(c.company, undefined);
-  assert.ok([c.event, ...c.eventQueue].every((e) => e?.type !== "story"));
 });
 
 console.log(`\n${count} story engine tests passed.`);

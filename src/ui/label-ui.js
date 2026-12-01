@@ -30,102 +30,13 @@ function facilityDef(id) {
 
 /* ---------------- Rank ---------------- */
 
-function rankChecklist(st) {
-  if (!st.next) return '<p class="muted">Top rank reached. Your label is an empire.</p>';
-  const fmt = (c) =>
-    c.key === "cash"
-      ? money(c.have) + " / " + money(c.need)
-      : c.key === "chartPeak"
-        ? (c.have ? "#" + c.have : "none") + " / Top " + c.need
-        : `${c.have} / ${c.need}`;
-  return `<ul class="rank-checks">${st.checks
-    .map(
-      (c) =>
-        `<li class="${c.met ? "met" : ""}"><span>${c.met ? "✓" : "·"}</span>${esc(c.name)} <b>${fmt(c)}</b></li>`,
-    )
-    .join("")}</ul>`;
-}
-function rankUnlocks(n) {
-  const r = G.RANKS[n - 1],
-    prev = G.RANKS[n - 2],
-    facilities = G.FACILITIES.filter((f) => f.rank === n).map((f) => f.name),
-    rooms = G.BOOTHS.filter((b) => b.labelTier === r.tier && (!prev || prev.tier < r.tier)).map(
-      (b) => b.name,
-    ),
-    out = [`Roster ${r.slots}`, `Lot ${r.lot[0]}×${r.lot[1]}`];
-  if (r.themeSlots > (prev?.themeSlots || 1)) out.push("Two themes per album");
-  if (r.grantThemes) out.push(`${r.grantThemes} new themes`);
-  if (facilities.length) out.push(facilities.join(", "));
-  if (rooms.length) out.push("Room: " + rooms.join(", "));
-  return out;
-}
 function rankPanel() {
-  // CEO runs: the company phase is the ladder, shown in the company panel.
-  if (state.company)
-    return `<article class="card rank-card"><div><span class="tag">PHASE ${state.company.phase} / ${G.PHASES.length}</span><h2>${esc(G.companyPhase(state).name)}</h2><p>Roster ${G.slots(state)} · ${G.themeSlots(state) === 1 ? "one theme" : "two themes"} per album.</p><button data-tab="company">Goals for the next phase</button></div></article>`;
-  const st = G.rankStatus(state);
-  return `<article class="card rank-card"><div class="rank-badge" aria-hidden="true">${"★".repeat(st.rank)}<span>${"★".repeat(G.RANKS.length - st.rank)}</span></div><div><span class="tag">LABEL RANK ${st.rank} / ${G.RANKS.length}</span><h2>${esc(st.name)}</h2>${
-    st.next
-      ? `<p>Next: <b>${esc(st.next.name)}</b>. Promotion happens at the weekly settlement once every goal is met.</p>${rankChecklist(st)}<p class="muted">Unlocks: ${rankUnlocks(st.next.rank).map(esc).join(" · ")}</p>`
-      : rankChecklist(st)
-  }</div></article>`;
-}
-function rankBanner() {
-  const r = state.rankUps.find((x) => !x.seen);
-  if (!r) return "";
-  return `<div class="chart-alert rank-alert" role="status"><div class="chart-award">★${r.rank}</div><div><span class="tag">WEEK ${r.week} · LABEL RANK UP</span><h2>${esc(G.RANKS[r.rank - 1].name)}</h2><p>${rankUnlocks(r.rank).map(esc).join(" · ")}${r.themes.length ? ". Themes found: " + r.themes.map(esc).join(", ") : ""}.</p></div><button data-action="ackRank">Continue</button></div>`;
-}
-function rankLine() {
-  const st = G.rankStatus(state);
-  if (!st.next) return "Top label rank reached.";
-  const left = st.checks.filter((c) => !c.met).map((c) => c.name.toLowerCase());
-  return `Next rank: ${st.next.name} (${left.length ? "needs " + left.join(", ") : "promotes at the next settlement"}).`;
+  // The company phase is the ladder, shown in the company panel.
+  return `<article class="card rank-card"><div><span class="tag">PHASE ${state.company.phase} / ${G.PHASES.length}</span><h2>${esc(G.companyPhase(state).name)}</h2><p>Roster ${G.slots(state)} · ${G.themeSlots(state) === 1 ? "one theme" : "two themes"} per album.</p><button data-tab="company">Goals for the next phase</button></div></article>`;
 }
 
 /* ---------------- Headquarters ---------------- */
 
-function synergyEdges() {
-  return G.activeSynergies(state).map((syn) => {
-    const a = G.builtFacility(state, syn.pair[0]),
-      b = G.builtFacility(state, syn.pair[1]);
-    return { name: syn.name, a, b };
-  });
-}
-function buildMenu(x, y) {
-  const r = G.rank(state);
-  return `<h3>Build on tile ${x + 1}, ${y + 1}</h3><div class="build-list">${G.FACILITIES.map((def) => {
-    const built = G.builtFacility(state, def.id),
-      locked = r < def.rank;
-    return `<div class="build-option ${built || locked ? "off" : ""}" style="--accent:${def.accent}">${pixelSvg(def.icon, def.accent, 30)}<div><b>${esc(def.name)}</b><small>${esc(def.text)}<br>${money(def.cost)} · ${money(def.upkeep)}/week per level${locked ? ` · rank ${def.rank} (${esc(G.RANKS[def.rank - 1].name)})` : ""}</small></div><button data-action="buildFacility" data-fac="${def.id}" data-x="${x}" data-y="${y}" ${disable(blocked() || built || locked || state.cash < def.cost)}>${built ? "Built" : "Build"}</button></div>`;
-  }).join("")}</div>`;
-}
-function facilityPanel(f) {
-  const def = facilityDef(f.id),
-    pairs = G.SYNERGIES.filter((s) => s.pair.includes(f.id)),
-    active = G.activeSynergies(state);
-  return `<div class="facility-head" style="--accent:${def.accent}">${pixelSvg(def.icon, def.accent, 56, def.name)}<div><span class="tag">LEVEL ${f.level} / ${G.HQ.maxLevel} · ${money(def.upkeep * f.level)}/week</span><h3>${esc(def.name)}</h3><p>${esc(def.text)}</p></div></div><p class="muted">Pairings (share a wall): ${pairs
-    .map((p) => {
-      const other = facilityDef(p.pair.find((id) => id !== f.id));
-      return `${active.includes(p) ? "✓" : "·"} ${esc(p.name)} with ${esc(other.name)}`;
-    })
-    .join(" · ")}</p><div class="actions">${
-    f.level < G.HQ.maxLevel
-      ? `<button data-action="upgradeFacility" data-fac="${f.id}" ${disable(blocked() || state.cash < G.upgradeCost(f))}>Upgrade to level ${f.level + 1} · ${money(G.upgradeCost(f))}</button>`
-      : ""
-  }<button data-action="hqMove" data-fac="${f.id}" ${disable(blocked())}>${hqView.moving === f.id ? "Cancel move" : "Move · " + money(G.HQ.moveCost)}</button><button data-action="closeFacility" data-fac="${f.id}" ${disable(blocked())}>Close (no refund)</button></div>${hqView.moving === f.id ? '<p class="move-hint">Choose a tile. Moving onto a built tile swaps the two.</p>' : ""}`;
-}
-function hqSummary() {
-  const b = G.hqBonuses(state),
-    inc = G.hqIncome(state),
-    areas = ["Identity", "Songwriting", "Performance", "Sound", "Reach"],
-    rows = [
-      ...areas.map((n, i) => [n, b.stages[i].value ? "+" + b.stages[i].value : "—"]),
-      ["Market impact", b.market ? "+" + b.market : "—"],
-      ["Weekly takings", money(inc.total)],
-      ["Weekly upkeep", money(G.hqUpkeep(state))],
-    ];
-  return `<div class="metrics hq-metrics">${rows.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("")}</div>`;
-}
 function synergyText(p) {
   const areas = ["Identity", "Songwriting", "Performance", "Sound", "Reach"],
     out = Object.entries(p.stages || {}).map(([i, v]) => `${areas[i]} +${v}`);
@@ -155,79 +66,7 @@ function companyHeadquarters() {
 }
 /** Facility list: what is built, what can be built, pairings and the rank ladder. */
 function headquarters() {
-  if (state.company?.buildings) return companyHeadquarters();
-  const [w, h] = G.lotSize(state),
-    r = G.rank(state),
-    active = G.activeSynergies(state);
-  const pairs = G.SYNERGIES.map((p) => {
-    const on = active.includes(p);
-    return `<li class="${on ? "met" : ""}"><span>${on ? "✓" : "·"}</span><b>${esc(p.name)}</b><small>${esc(facilityDef(p.pair[0]).name)} + ${esc(facilityDef(p.pair[1]).name)} · ${esc(synergyText(p))}</small></li>`;
-  }).join("");
-  const rows = G.FACILITIES.map((def) => {
-    const f = G.builtFacility(state, def.id),
-      locked = r < def.rank;
-    return `<div class="build-option facility-row ${f ? "" : "off"}" style="--accent:${def.accent}">${pixelSvg(def.icon, def.accent, 30)}<div><b>${esc(def.name)}</b>${f ? ` <span class="tag">LEVEL ${f.level} / ${G.HQ.maxLevel}</span>` : ""}<small>${esc(def.text)}<br>${
-      f
-        ? `Tile ${f.x + 1}, ${f.y + 1} · ${money(def.upkeep * f.level)}/week`
-        : `${money(def.cost)} · ${money(def.upkeep)}/week per level${locked ? ` · rank ${def.rank} (${esc(G.RANKS[def.rank - 1].name)})` : " · pick an empty tile on the lot"}`
-    }</small></div>${f ? `<button data-action="hqFocus" data-x="${f.x}" data-y="${f.y}">Show on lot</button>` : ""}</div>`;
-  }).join("");
-  return `${rankPanel()}<div class="sectionhead"><h2>Facilities</h2><span class="muted">${state.hq.facilities.length} built · lot ${w}×${h}</span></div><p class="muted">Click any tile on the lot to build, upgrade, move or close a facility. Each facility fills one tile and can be upgraded twice. Facilities that share a wall can pair up for an extra bonus. Recording artists work in the Vocal Booth, Mix Suite or Writers' Room; idle artists relax in the Lounge, Rehearsal Hall or Listening Bar.</p>${hqSummary()}<div class="build-list facility-list">${rows}</div><h2>Pairings</h2><ul class="rank-checks pairings">${pairs}</ul>`;
-}
-function hqClick(b) {
-  const action = b.dataset.action;
-  if (action === "hqTile") {
-    const x = Number(b.dataset.x),
-      y = Number(b.dataset.y);
-    if (hqView.moving) {
-      const id = hqView.moving;
-      hqView.moving = null;
-      hqView.selected = x + "," + y;
-      act(() => G.moveFacility(state, id, x, y));
-      return true;
-    }
-    hqView.selected = hqView.selected === x + "," + y ? null : x + "," + y;
-    panelOpen = false;
-    render();
-    return true;
-  }
-  if (action === "hqClose") {
-    hqView.selected = null;
-    hqView.moving = null;
-    render();
-    return true;
-  }
-  if (action === "hqFocus") {
-    hqView.selected = b.dataset.x + "," + b.dataset.y;
-    hqView.moving = null;
-    closePanel();
-    return true;
-  }
-  if (action === "hqMove") {
-    hqView.moving = hqView.moving === b.dataset.fac ? null : b.dataset.fac;
-    render();
-    return true;
-  }
-  if (action === "buildFacility") {
-    act(() => G.buildFacility(state, b.dataset.fac, Number(b.dataset.x), Number(b.dataset.y)));
-    return true;
-  }
-  if (action === "upgradeFacility") {
-    act(() => G.upgradeFacility(state, b.dataset.fac));
-    return true;
-  }
-  if (action === "closeFacility") {
-    if (confirm(`Close the ${facilityDef(b.dataset.fac).name}? Build and upgrade costs are not refunded.`)) {
-      hqView.selected = null;
-      act(() => G.demolishFacility(state, b.dataset.fac));
-    }
-    return true;
-  }
-  if (action === "ackRank") {
-    act(() => G.acknowledgeRankUp(state));
-    return true;
-  }
-  return false;
+  return companyHeadquarters();
 }
 
 /* ---------------- Album themes ---------------- */
@@ -287,5 +126,3 @@ GoatUI.albumForm.push({
   quote: (plan) => comboQuote(plan.genre, plan.themes || []),
 });
 GoatUI.studioSections.push({ render: comboNotebook });
-GoatUI.banners.push({ render: rankBanner });
-GoatUI.click.push(hqClick);

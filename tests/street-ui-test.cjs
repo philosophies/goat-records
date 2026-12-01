@@ -1,4 +1,4 @@
-// DOM harness for the street (CEO runs): buildings and floors in place of the classic lot,
+// DOM harness for the street: buildings and floors,
 // plots for sale and locked, the minimap, and people standing on their floors.
 const vm = require("node:vm"),
   assert = require("node:assert/strict");
@@ -31,7 +31,7 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
 const run = (code) => vm.runInContext(code, context);
 const saved = () => JSON.parse(stored);
 function click(data) {
@@ -39,10 +39,6 @@ function click(data) {
 }
 
 const html = (id) => element(id).innerHTML;
-
-// A classic run draws the classic lot.
-assert.match(html("lot"), /class="building/);
-assert.doesNotMatch(html("lot"), /street-row/);
 
 run(
   `state = G.create(81, { ceo: true, labelName: "Street Kings" }); state.cash = 10 ** 7; save(); render();`,

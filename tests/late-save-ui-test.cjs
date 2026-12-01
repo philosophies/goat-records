@@ -44,10 +44,4 @@ assert.ok(run("state.albums.at(-1).production.artistLevel") > 10, "the level is 
 assert.equal(run("validProductionSave(state)"), true, "a CEO save with a high-level album loads");
 run(`state.albums.at(-1).production.artistLevel = 31;`);
 assert.equal(run("validProductionSave(state)"), false, "past level 30 is still refused");
-// Classic careers still stop at 10.
-run(`state = G.create(68, { ceo: false }); state.cash = 1e6; G.sign(state, state.candidates[0].id);
-  const b = state.artists[0]; Object.assign(b, { energy: 100, inspiration: 90 });
-  G.record(state, { artistId: b.id, boothId: state.booths[0].id, genre: b.genre, audience: b.audience, budget: 4000 });
-  state.albums.at(-1).production.artistLevel = 11;`);
-assert.equal(run("validProductionSave(state)"), false);
 console.log("Late save interface harness passed.");

@@ -31,7 +31,7 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
 const run = (code) => vm.runInContext(code, context);
 const saved = () => JSON.parse(stored);
 function click(data) {
@@ -39,13 +39,6 @@ function click(data) {
 }
 
 const html = (id) => element(id).innerHTML;
-
-// A classic run: no team section, the classic staff list at the desk.
-run(`G.sign(state, state.candidates[0].id); save(); render();`);
-click({ tab: "artist:" + saved().artists[0].id });
-assert.doesNotMatch(html("content"), /Team and mood/);
-click({ tab: "desk" });
-assert.doesNotMatch(html("content"), /Departments/);
 
 // A CEO run with one artist.
 run(

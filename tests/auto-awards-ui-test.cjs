@@ -59,6 +59,4 @@ assert.match(
 );
 assert.doesNotMatch(page, /data-action="awardEntry"/);
 assert.match(page, /No \w+ album released this year yet\./);
-run(`state = G.create(84, { ceo: false }); render();`);
-assert.match(run("annualAwards()"), /data-action="awardEntry"/);
 console.log("Automatic awards harness passed.");

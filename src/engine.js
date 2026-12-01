@@ -390,6 +390,8 @@
     s.candidates = Array.from({ length: 4 }, () => prospect(s, 0));
   }
   /** New label. `options.legacy` carries New Game+ bonuses, applied by the campaign system's init. */
+  const CLASSIC_ELSEWHERE =
+    "Classic labels play in the 1.1 game in classic/; convert this save to keep it here.";
   function create(seed = Date.now(), options = {}) {
     let s = {
       version: 1,
@@ -417,9 +419,9 @@
     // A challenge start and legacy perks (legacy system), applied once the run is set up.
     if (options.challenge || options.perks?.length)
       s.setup = { challenge: options.challenge || null, perks: options.perks || [], seed: seed >>> 0 };
-    // The company system sets up new CEO runs. Classic mode is an explicit choice.
-    if (options.ceo === false) s.classicMode = true;
-    else s.ceoMode = true;
+    // Every new label is a CEO run; classic labels play in the 1.1 game kept in classic/.
+    if (options.ceo === false) throw Error(CLASSIC_ELSEWHERE);
+    s.ceoMode = true;
     if (options.labelName) api.renameLabel(s, options.labelName, true);
     initializeManagement(s);
     log(
@@ -429,6 +431,7 @@
     return s;
   }
   function requireAction(s) {
+    if (!s.company && !s.ceoMode) throw Error(CLASSIC_ELSEWHERE);
     if (s.finished) throw Error("This season has ended. Start a new label to play again.");
     if (s.event) throw Error("Resolve the industry event before managing your label.");
   }
@@ -728,109 +731,6 @@
     if (s.company) autoEnterAwards(s, operatingYear(p.releaseWeek));
     log(s, `${p.title} released: ${p.quality}/100${p.hit ? " · HIT! Booth prestige +12." : ""}`);
   }
-  function makeEvent(s) {
-    const a = s.artists[Math.floor(rng(s) * s.artists.length)];
-    if (!a) return null;
-    const rival = s.week % 8 === 0;
-    if (rival) return makeCEOEvent(s);
-    const events = [
-      {
-        title: "A clip goes viral",
-        body: `An unfinished clip of ${a.name} is circulating. Turn it into a moment or protect the release?`,
-        options: [
-          {
-            label: "Amplify the hype",
-            hint: "$800; attention +25, trust -7. In 3 weeks: trust -8, fans +5.",
-            cost: 800,
-            attention: 25,
-            trust: -7,
-            delay: {
-              after: 3,
-              trust: -8,
-              fans: 5,
-              text: "The hype brought fans, but the rushed rollout weakened audience trust.",
-            },
-          },
-          {
-            label: "Share the honest story",
-            hint: "$600; attention +8, trust +7. In 3 weeks: fans +4.",
-            cost: 600,
-            attention: 8,
-            trust: 7,
-            delay: { after: 3, fans: 4, text: "An honest behind-the-scenes story earns repeat listeners." },
-          },
-          {
-            label: "Give the artist space",
-            hint: "Energy +15, trust +4; attention -5.",
-            energy: 15,
-            trust: 4,
-            attention: -5,
-          },
-        ],
-      },
-      {
-        title: "The sponsor wants a new image",
-        body: `A sponsor offers ${a.name} a fast payday for a campaign that clashes with their artistic direction.`,
-        options: [
-          {
-            label: "Take the endorsement",
-            hint: "Cash +$3,500; trust -12, reputation -5. In 4 weeks: fans -6.",
-            cash: 3500,
-            trust: -12,
-            reputation: -5,
-            delay: { after: 4, fans: -6, text: "Listeners lose interest in the sponsor-led image." },
-          },
-          {
-            label: "Negotiate artist approval",
-            hint: "Cash +$1,200; trust +3. In 4 weeks: reputation +4.",
-            cash: 1200,
-            trust: 3,
-            delay: {
-              after: 4,
-              reputation: 4,
-              text: "Respecting creative approval attracts better partners.",
-            },
-          },
-          {
-            label: "Decline and protect their identity",
-            hint: "Trust +8, reputation +4.",
-            trust: 8,
-            reputation: 4,
-          },
-        ],
-      },
-      {
-        title: "One more appearance?",
-        body: `${a.name} is offered a last-minute promotional appearance during a demanding week.`,
-        options: [
-          {
-            label: "Book the appearance",
-            hint: "Cash +$1,500; attention +15, energy -20. In 2 weeks: trust -5.",
-            cash: 1500,
-            attention: 15,
-            energy: -20,
-            delay: { after: 2, trust: -5, text: "The packed schedule leaves the artist feeling unheard." },
-          },
-          {
-            label: "Arrange a shorter interview",
-            hint: "$400; attention +8, energy -5, trust +3.",
-            cost: 400,
-            attention: 8,
-            energy: -5,
-            trust: 3,
-          },
-          {
-            label: "Protect recovery time",
-            hint: "Energy +20, trust +6; attention -3.",
-            energy: 20,
-            trust: 6,
-            attention: -3,
-          },
-        ],
-      },
-    ];
-    return { ...events[Math.floor(rng(s) * events.length)], artist: a.id };
-  }
   function apply(s, a, e, mitigate = false) {
     // In CEO runs the artist's publicist absorbs part of a trust loss.
     if (a && e.trust < 0 && s.company) {
@@ -898,8 +798,7 @@
       if (s.company) hooks.each("eventChoice", s, e, o);
       if (e.type === "ceo") applyCEOChoice(s, e, o);
       if (o.rosterMorale) for (const a of s.artists) a.morale = clamp(a.morale + o.rosterMorale);
-      if (e.type === "tourDay") applyDailyTourChoice(s, e, o);
-      else if (e.type === "tour") applyTourChoice(s, e, o);
+      if (e.type === "tour") applyTourChoice(s, e, o);
       if (e.album) {
         const p = s.albums.find((p) => p.id === e.album);
         if (o.extension) p.salesWeeks = Math.min(18, p.salesWeeks + o.extension);
@@ -1084,9 +983,6 @@
         E.queue(s);
         // Systems that settle queued cards themselves (delegation) run once the week's cards are in.
         hooks.each("cardsQueued", s);
-      } else if (s.week % 4 === 0) {
-        const e = makeEvent(s);
-        if (e) s.eventQueue.push(e);
       }
       s.event = s.eventQueue.shift() || null;
       finalizeRun(s);
@@ -2463,35 +2359,6 @@
     const y = operatingYear(s.week);
     s.awardPrograms[y] ??= { year: y, entries: {}, results: null };
     s.industryRevision = 5;
-    const refresh = (e) => {
-      if (!e || e.type !== "tourDay" || e.timingRevision >= 7) return e;
-      const t = s.tours.find((t) => t.id === e.tour && t.status === "active");
-      if (!t) return e;
-      if (e.options.some((o) => o.recruitRival || o.poachChance)) return { ...e, timingRevision: 7 };
-      const last = t.history.filter((h) => !h.event).at(-1);
-      return tourDailyEvent(s, t, !!last?.rest);
-    };
-    s.event = refresh(s.event);
-    s.eventQueue = s.eventQueue.map(refresh);
-    s.tourTimingRevision = 7;
-    if (!s.tourCadence) {
-      s.tourCadence = {
-        revision: 8,
-        week: s.week,
-        count: [s.event, ...s.eventQueue].filter((e) => e?.type === "tourDay").length,
-      };
-    }
-    for (const t of s.tours) {
-      t.nextInteractionDay ??= t.day + 1;
-      t.lastInteractionAt ??= 0;
-    }
-    const cadence = (e) => {
-      if (!e || e.type !== "tourDay" || e.cadenceRevision === 8) return e;
-      const t = s.tours.find((t) => t.id === e.tour);
-      return t ? describeTourCadence(s, t, e) : e;
-    };
-    s.event = cadence(s.event);
-    s.eventQueue = s.eventQueue.map(cadence);
     return s;
   }
   function grossAlbumSales(s, p, a) {
@@ -2566,256 +2433,6 @@
       s,
       `${p.title}: provisional Top 300 debut ${p.chart.projectedRank <= 300 ? "#" + p.chart.projectedRank : "outside Top 300"}. Official sales settle at week end.`,
     );
-  }
-  function makeCEOEvent(s) {
-    const a = s.artists[Math.floor(rng(s) * s.artists.length)];
-    if (!a) return null;
-    const c = s.rivalCompanies[Math.floor(rng(s) * s.rivalCompanies.length)];
-    if (!s.ceoEventBag.length) {
-      s.ceoEventBag = [0, 1, 2, 3, 4, 5, 6, 7];
-      for (let i = 7; i > 0; i--) {
-        const j = Math.floor(rng(s) * (i + 1));
-        [s.ceoEventBag[i], s.ceoEventBag[j]] = [s.ceoEventBag[j], s.ceoEventBag[i]];
-      }
-    }
-    const type = s.ceoEventBag.pop(),
-      common = { type: "ceo", company: c.id, artist: a.id };
-    const scenarios = [
-      {
-        title: "CEO proposal · a joint compilation",
-        body: `${c.ceo} of ${c.name} proposes a compilation featuring ${a.name}.`,
-        options: [
-          {
-            label: "Share the spotlight",
-            hint: "$2,000; active albums ×1.15 for 4 weeks, artist fame +4, label reputation +5, relationship +8.",
-            cost: 2000,
-            albumBoost: 1.15,
-            boostWeeks: 4,
-            artistFame: 4,
-            reputation: 5,
-            relationship: 8,
-          },
-          {
-            label: "Negotiate a small guest feature",
-            hint: "$600; fans +4, artist momentum +5, relationship +3.",
-            cost: 600,
-            fans: 4,
-            artistMomentum: 5,
-            relationship: 3,
-          },
-          {
-            label: "Keep the release independent",
-            hint: "Artist trust +4; relationship -2.",
-            trust: 4,
-            relationship: -2,
-          },
-        ],
-      },
-      {
-        title: "CEO pressure · a more expensive next contract",
-        body: `${c.name} publicly values ${a.name} more highly. The artist wants to know how you value their career.`,
-        options: [
-          {
-            label: "Pay a loyalty bonus",
-            hint: "$1,500; morale +10, trust +6, artist reputation +3.",
-            cost: 1500,
-            morale: 10,
-            trust: 6,
-            artistReputation: 3,
-          },
-          {
-            label: "Offer more creative ownership",
-            hint: "Trust +8, morale +6; minimum royalties on current and future deals rise 2 percentage points, maximum 30%.",
-            trust: 8,
-            morale: 6,
-            royaltyIncrease: 0.02,
-          },
-          {
-            label: "Reject the bidding war",
-            hint: "Trust -6, morale -5; label reputation +2, rival relationship -5.",
-            trust: -6,
-            morale: -5,
-            reputation: 2,
-            relationship: -5,
-          },
-        ],
-      },
-      {
-        title: "CEO invitation · an industry policy debate",
-        body: `${c.ceo} invites your label to take a public position on exclusive release windows.`,
-        options: [
-          {
-            label: "Argue for open access",
-            hint: "$500; label reputation +7, artist trust +5; active album sales ×1.08 for 3 weeks.",
-            cost: 500,
-            reputation: 7,
-            trust: 5,
-            albumBoost: 1.08,
-            boostWeeks: 3,
-          },
-          {
-            label: "Accept an exclusive launch sponsor",
-            hint: "Cash +$2,500; artist trust -5, label reputation -4, rival relationship +6.",
-            cash: 2500,
-            trust: -5,
-            reputation: -4,
-            relationship: 6,
-          },
-          {
-            label: "Let the artists speak individually",
-            hint: "Artist reputation +4, morale +4; no label cash effect.",
-            artistReputation: 4,
-            morale: 4,
-          },
-        ],
-      },
-      {
-        title: "CEO offer · distribution muscle",
-        body: `${c.name} offers a larger distribution channel for ${a.name}’s active albums, with a revenue concession.`,
-        options: [
-          {
-            label: "Accept the distribution deal",
-            hint: "Active albums ×1.35 for 4 weeks; those albums pay an extra 4% distribution fee for the remainder of their run. Relationship +7.",
-            albumBoost: 1.35,
-            boostWeeks: 4,
-            distributionFee: 0.04,
-            relationship: 7,
-          },
-          {
-            label: "Pay for a short placement",
-            hint: "$1,200; active albums ×1.20 for 3 weeks; no permanent concession.",
-            cost: 1200,
-            albumBoost: 1.2,
-            boostWeeks: 3,
-          },
-          {
-            label: "Build your own network",
-            hint: "Label reputation +3; rival relationship -2.",
-            reputation: 3,
-            relationship: -2,
-          },
-        ],
-      },
-      {
-        title: "CEO invitation · a shared festival",
-        body: `${c.ceo} has an opening at a ${c.name} festival and introduces new live audiences.`,
-        options: [
-          {
-            label: "Put the artist on the bill",
-            hint: "$1,000; fans +10, fame +5, energy -10, relationship +5.",
-            cost: 1000,
-            fans: 10,
-            artistFame: 5,
-            energy: -10,
-            relationship: 5,
-          },
-          {
-            label: "Send a development representative",
-            hint: "$500; artist momentum +4, relationship +4, and one new regional scouting prospect.",
-            cost: 500,
-            artistMomentum: 4,
-            relationship: 4,
-            recruitLead: true,
-          },
-          {
-            label: "Protect the production schedule",
-            hint: "Artist energy +10, morale +3.",
-            energy: 10,
-            morale: 3,
-          },
-        ],
-      },
-      {
-        title: "CEO dispute · a public chart comparison",
-        body: `${c.ceo} compares ${a.name} with a rival act and asks for a response.`,
-        options: [
-          {
-            label: "Buy a chart-duel campaign",
-            hint: "$1,400; active albums ×1.30 for 2 weeks, attention +18, label reputation -4.",
-            cost: 1400,
-            albumBoost: 1.3,
-            boostWeeks: 2,
-            attention: 18,
-            reputation: -4,
-          },
-          {
-            label: "Turn rivalry into collaboration",
-            hint: "$900; fans +5, relationship +8. In 3 weeks: trust +5, reputation +3.",
-            cost: 900,
-            fans: 5,
-            relationship: 8,
-            delay: {
-              after: 3,
-              trust: 5,
-              reputation: 3,
-              text: "A rival collaboration builds lasting audience connections.",
-            },
-          },
-          {
-            label: "Respond with a live performance",
-            hint: "Energy -12, artist momentum +7, artist reputation +5.",
-            energy: -12,
-            artistMomentum: 7,
-            artistReputation: 5,
-          },
-        ],
-      },
-      {
-        title: "CEO proposal · a catalog licensing deal",
-        body: `${c.name} wants to license a short catalog sampler.`,
-        options: [
-          {
-            label: "License the sampler",
-            hint: "Cash +$2,200; label reputation -2, artist trust -3, relationship +4.",
-            cash: 2200,
-            reputation: -2,
-            trust: -3,
-            relationship: 4,
-          },
-          {
-            label: "Require artist approval",
-            hint: "Cash +$900; artist trust +5, relationship +3.",
-            cash: 900,
-            trust: 5,
-            relationship: 3,
-          },
-          {
-            label: "Decline and preserve the catalog",
-            hint: "Artist reputation +4, label reputation +3.",
-            artistReputation: 4,
-            reputation: 3,
-          },
-        ],
-      },
-      {
-        title: "CEO exchange · production talent",
-        body: `${c.ceo} offers an introduction to an experienced producer, in exchange for an industry favor.`,
-        options: [
-          {
-            label: "Fund the introduction",
-            hint: "$1,500; one executive-level Producer candidate joins that role’s recruitment pool; relationship +6. Hiring fee is separate.",
-            cost: 1500,
-            staffLead: true,
-            relationship: 6,
-          },
-          {
-            label: "Exchange development workshops",
-            hint: "$700; artist momentum +5, morale +5, relationship +4.",
-            cost: 700,
-            artistMomentum: 5,
-            morale: 5,
-            relationship: 4,
-          },
-          {
-            label: "Keep building internally",
-            hint: "Artist trust +3, label reputation +2.",
-            trust: 3,
-            reputation: 2,
-          },
-        ],
-      },
-    ];
-    return { ...scenarios[type], ...common, scenario: type };
   }
   function applyCEOChoice(s, e, o) {
     const c = s.rivalCompanies.find((c) => c.id === e.company),
@@ -3037,31 +2654,6 @@
     s.outcome = outcome;
   }
 
-  function tourInteractionBudget(s) {
-    if (!s.tourCadence || s.tourCadence.week !== s.week)
-      s.tourCadence = { revision: 8, week: s.week, count: 0 };
-    return s.tourCadence;
-  }
-  function tourChoiceGap(t, o) {
-    return o.restDays
-      ? o.restDays + 1
-      : o.tourPause
-        ? o.tourPause * 7 + 1
-        : o.tourMult
-          ? Math.max(2, (o.tourBoostDays || 7 * (o.tourBoostWeeks || 2)) + (t.restDays || 0))
-          : o.lengthDelta > 0
-            ? 4
-            : o.lengthDelta < 0 || o.cancelChance
-              ? 2
-              : 3;
-  }
-  function scheduleTourReview(s, t, o) {
-    const gap = tourChoiceGap(t, o);
-    t.nextInteractionDay = Math.min(t.plannedDays, t.day + gap);
-    t.reviewAfterShow = o.tourMult ? t.showDays + (o.tourBoostDays || 7 * (o.tourBoostWeeks || 2)) : null;
-    t.lastInteractionAt = s.week * 7 + s.tourDayInWeek;
-    t.lastDecisionSpan = gap;
-  }
   /** A length of tour time in weeks and odd days: "4 weeks 2 days". */
   function dur(days) {
     const w = Math.floor(days / 7),
@@ -3073,496 +2665,7 @@
     );
   }
   function advanceTourToNextActivity(s) {
-    if (s.company) return advance(s);
-    requireAction(s);
-    const week = s.week;
-    let days = 0;
-    do {
-      advanceTourDay(s);
-      days++;
-    } while (
-      days < 7 &&
-      s.week === week &&
-      !s.event &&
-      !s.finished &&
-      !productionBlock(s) &&
-      s.tours.some((t) => t.status === "active")
-    );
-    return s;
-  }
-  function describeTourCadence(s, t, event) {
-    return {
-      ...event,
-      cadenceRevision: 8,
-      body: event.body.replace(
-        "Your choice affects what happens next; another interaction follows the next calendar day.",
-        "Your choice sets the next review date; there are at most three tour decisions per label week across all tours.",
-      ),
-      options: event.options.map((o) => {
-        const gap = tourChoiceGap(t, o),
-          next = Math.min(t.plannedDays + (o.lengthDelta || 0), t.day + gap);
-        return {
-          ...o,
-          hint:
-            o.hint +
-            (t.day >= t.plannedDays
-              ? ""
-              : ` Next review: tour day ${next}, after this plan runs (weekly cap may defer it).`),
-        };
-      }),
-    };
-  }
-  function tourDailyEvent(s, t, rest = false) {
-    const a = artist(s, t.artist),
-      fee = Math.max(100, Math.round(t.weekly / 14)),
-      common = { type: "tourDay", tour: t.id, artist: a.id, day: t.day, timingRevision: 7 };
-    const O = (label, hint, effects = {}) => ({ label, hint, ...effects });
-    const recovery = O(
-      "Schedule two recovery days",
-      "Two non-show days begin on the next advance; each touring label artist gains 9 energy on each day (+18 total). Morale +5 and quality +5 now; normal daily operations continue.",
-      { lengthDelta: 2, restDays: 2, recoveryEnergy: 18, morale: 5, qualityDelta: 5 },
-    );
-    const show = [
-      {
-        id: "routing",
-        title: "A storm disrupts the route",
-        body: "The next venue is reachable, but the scenic route is slower.",
-        options: [
-          O(
-            "Charter reliable transport",
-            `$${fee * 2}; quality +5; ticket receipts ×1.10 for the next 2 show days.`,
-            { cost: fee * 2, qualityDelta: 5, tourMult: 1.1, tourBoostDays: 2 },
-          ),
-          O(
-            "Reroute through two extra towns",
-            "Add 2 performing days; quality -4, morale +3. Daily operating costs continue.",
-            { lengthDelta: 2, qualityDelta: -4, morale: 3 },
-          ),
-          O(
-            "Use the planned buffer time",
-            "Keep the same dates without a fee; quality -2 and energy -2. No cancellation risk.",
-            { qualityDelta: -2, energy: -2 },
-          ),
-        ],
-      },
-      {
-        id: "viral",
-        title: "A performance goes viral",
-        body: "A clip from the completed show is bringing new listeners to the ticket page.",
-        options: [
-          O(
-            "Fund a live-video moment",
-            `$${fee * 2}; quality +5, fame +3; next 3 show days ×1.80 ticket receipts.`,
-            { cost: fee * 2, qualityDelta: 5, artistFame: 3, tourMult: 1.8, tourBoostDays: 3 },
-          ),
-          O(
-            "Add an encore leg",
-            "Add 4 performing days; quality +4, energy -5. Added days have normal operating costs.",
-            { lengthDelta: 4, qualityDelta: 4, energy: -5 },
-          ),
-          O("Keep the set intimate", "Quality +4, fans +2, morale +3. No date change.", {
-            qualityDelta: 4,
-            fans: 2,
-            morale: 3,
-          }),
-        ],
-      },
-      {
-        id: "care",
-        title: "The voice needs care",
-        body: "The vocal coach recommends easing the next performances.",
-        options: [
-          recovery,
-          O("Hire performance support", `$${fee}; energy +6 and quality +3 immediately; no date change.`, {
-            cost: fee,
-            energy: 6,
-            qualityDelta: 3,
-          }),
-          O(
-            "Play a lighter arrangement",
-            "Energy +3, quality -3. Keep all dates without a fee or cancellation risk.",
-            { energy: 3, qualityDelta: -3 },
-          ),
-        ],
-      },
-      {
-        id: "interview",
-        title: "A polarizing interview",
-        body: "A comment made after the show is drawing attention away from the music.",
-        options: [
-          O(
-            "Give a careful clarification",
-            `$${fee}; artist reputation +4, label reputation +3; quality -1.`,
-            { cost: fee, artistReputation: 4, reputation: 3, qualityDelta: -1 },
-          ),
-          O(
-            "Amplify the argument",
-            "Fame +5; next 2 show days ×2 ticket receipts, quality -10, artist and label reputation -7.",
-            {
-              artistFame: 5,
-              tourMult: 2,
-              tourBoostDays: 2,
-              qualityDelta: -10,
-              artistReputation: -7,
-              reputation: -7,
-            },
-          ),
-          O("Return attention to the music", "Quality +2, trust +3, morale -2. No date change.", {
-            qualityDelta: 2,
-            trust: 3,
-            morale: -2,
-          }),
-        ],
-      },
-      {
-        id: "rider",
-        title: "A venue cannot meet the rider",
-        body: "The next venue cannot support the full production.",
-        options: [
-          O("Hire replacement equipment", `$${fee * 2}; quality +6; keep the dates.`, {
-            cost: fee * 2,
-            qualityDelta: 6,
-          }),
-          O(
-            "Cut two dates and regroup",
-            "Remove up to 2 remaining days; energy +10, quality +5. Future costs and tickets for those days stop.",
-            { lengthDelta: -2, energy: 10, qualityDelta: 5 },
-          ),
-          O(
-            "Simplify the stage safely",
-            "Keep every date without a fee; quality -4, morale -2. No cancellation risk.",
-            { qualityDelta: -4, morale: -2 },
-          ),
-        ],
-      },
-      {
-        id: "perfect",
-        title: "The perfect night",
-        body: "The audience and artist connected. Decide what carries into the next shows.",
-        options: [
-          O("Preserve the set", "Quality +6, morale +5, momentum +3. No schedule change.", {
-            qualityDelta: 6,
-            morale: 5,
-            artistMomentum: 3,
-          }),
-          O(
-            "Book a major encore",
-            "Add 5 performing days; energy -6; next 3 show days ×1.50 ticket receipts.",
-            { lengthDelta: 5, energy: -6, tourMult: 1.5, tourBoostDays: 3 },
-          ),
-          O(
-            "Finish early on a high note",
-            "Remove up to 3 remaining days; artist reputation +6, label reputation +4, morale +5.",
-            { lengthDelta: -3, artistReputation: 6, reputation: 4, morale: 5 },
-          ),
-        ],
-      },
-      {
-        id: "promoter",
-        title: "A local promoter takes a gamble",
-        body: "A promoter can boost the next shows, with or without extra spending.",
-        options: [
-          O("Buy a focused campaign", `$${fee * 2}; next 3 show days ×1.60 ticket receipts, quality +3.`, {
-            cost: fee * 2,
-            tourMult: 1.6,
-            tourBoostDays: 3,
-            qualityDelta: 3,
-          }),
-          O("Trade spectacle for reach", "Next 2 show days ×1.70 ticket receipts; quality -8, energy -5.", {
-            tourMult: 1.7,
-            tourBoostDays: 2,
-            qualityDelta: -8,
-            energy: -5,
-          }),
-          O("Protect the itinerary", "Trust +3, quality +2. No fee or schedule change.", {
-            trust: 3,
-            qualityDelta: 2,
-          }),
-        ],
-      },
-      {
-        id: "radio",
-        title: "An overnight radio invitation",
-        body: "A station wants a stripped-back session before the next show.",
-        options: [
-          O(
-            "Record a short acoustic session",
-            "Energy -3, fame +2; next 2 show days ×1.15 ticket receipts.",
-            { energy: -3, artistFame: 2, tourMult: 1.15, tourBoostDays: 2 },
-          ),
-          O("Send a recorded message", "Fans +2, trust +2. Keep the itinerary and rest time.", {
-            fans: 2,
-            trust: 2,
-          }),
-          O(
-            "Turn it into a risky all-night special",
-            "Energy -12; next 3 show days ×1.70 receipts; 15% chance exhaustion ends the tour now.",
-            { energy: -12, tourMult: 1.7, tourBoostDays: 3, cancelChance: 0.15 },
-          ),
-        ],
-      },
-      {
-        id: "crew",
-        title: "The crew finds a better stage layout",
-        body: "A rehearsal has revealed a simpler, more reliable production plan.",
-        options: [
-          O("Adopt the lean setup", "Quality +3, energy +2. No schedule or cost change.", {
-            qualityDelta: 3,
-            energy: 2,
-          }),
-          O("Rehearse the ambitious version", `$${fee}; quality +8, energy -3; no extra dates.`, {
-            cost: fee,
-            qualityDelta: 8,
-            energy: -3,
-          }),
-          O("Sell the backstage story", "Fame +2; next 2 show days ×1.10 receipts; quality -1.", {
-            artistFame: 2,
-            tourMult: 1.1,
-            tourBoostDays: 2,
-            qualityDelta: -1,
-          }),
-        ],
-      },
-      {
-        id: "fans",
-        title: "Fans request a deep cut",
-        body: "Listeners are asking for a rarely performed song at tomorrow’s show.",
-        options: [
-          O("Make room in the set", "Trust +4, quality +3; energy -2.", {
-            trust: 4,
-            qualityDelta: 3,
-            energy: -2,
-          }),
-          O("Poll the audience", "Fans +3; next 2 show days ×1.10 receipts.", {
-            fans: 3,
-            tourMult: 1.1,
-            tourBoostDays: 2,
-          }),
-          O("Keep the polished set", "Quality +2, trust -1. No schedule change.", {
-            qualityDelta: 2,
-            trust: -1,
-          }),
-        ],
-      },
-      {
-        id: "city",
-        title: "A new city requests a stop",
-        body: "A nearby city can host a show, but only if the itinerary expands.",
-        options: [
-          O(
-            "Accept two additional dates",
-            "Add 2 performing days, fans +3, energy -3; normal ticket and operating rules apply.",
-            { lengthDelta: 2, fans: 3, energy: -3 },
-          ),
-          O("Offer a future visit", "Trust +3, morale +2. No dates added.", { trust: 3, morale: 2 }),
-          O(
-            "Sell a remote guest appearance",
-            `Receive $${fee}; quality -2, energy -2. No extra touring day.`,
-            { tourCash: fee, qualityDelta: -2, energy: -2 },
-          ),
-        ],
-      },
-      {
-        id: "duet",
-        title:
-          t.mode === "labelmate" ? "The two artists disagree on the set" : "A guest wants to join the set",
-        body:
-          t.mode === "labelmate"
-            ? "The labelmates need a shared arrangement for tomorrow."
-            : "A local performer offers a new interpretation of the headline song.",
-        options: [
-          O("Share the arrangement", "Quality +4, morale +3; no schedule change.", {
-            qualityDelta: 4,
-            morale: 3,
-          }),
-          O(
-            "Stage an ambitious collaboration",
-            `$${fee}; quality +6; next 2 show days ×1.20 ticket receipts.`,
-            { cost: fee, qualityDelta: 6, tourMult: 1.2, tourBoostDays: 2 },
-          ),
-          O("Keep creative control", "Trust +2, morale -2; quality +1.", {
-            trust: 2,
-            morale: -2,
-            qualityDelta: 1,
-          }),
-        ],
-      },
-    ];
-    const restEvents = [
-      {
-        id: "rest-sleep",
-        title: "A quiet recovery day",
-        body: "No show was played today. The planned recovery has happened; choose how to use the remaining downtime.",
-        options: [
-          O("Keep the evening free", "Energy +3, morale +3 now. No more recovery days are added.", {
-            energy: 3,
-            morale: 3,
-          }),
-          O("Hold a gentle listening session", "Trust +3, quality +2. No date change.", {
-            trust: 3,
-            qualityDelta: 2,
-          }),
-          O("Share a short tour diary", "Fans +2, fame +1. No show receipts or date change.", {
-            fans: 2,
-            artistFame: 1,
-          }),
-        ],
-      },
-      {
-        id: "rest-crew",
-        title: "Crew maintenance during downtime",
-        body: "The crew can prepare for the next show without booking another day.",
-        options: [
-          O("Run a quiet equipment check", "Quality +3; the existing itinerary stays intact.", {
-            qualityDelta: 3,
-          }),
-          O("Pay for a specialist tune-up", `$${fee}; quality +7. No date change.`, {
-            cost: fee,
-            qualityDelta: 7,
-          }),
-          O("Give everyone the evening off", "Energy +4, morale +2. No extra dates.", {
-            energy: 4,
-            morale: 2,
-          }),
-        ],
-      },
-      {
-        id: "rest-local",
-        title: "A day away from the stage",
-        body: "The artist has time to reconnect with the city while recovering.",
-        options: [
-          O("Take an unpublicized walk", "Morale +4, energy +2. No date change.", { morale: 4, energy: 2 }),
-          O("Meet a small fan group", "Fans +3, trust +3, energy -1. No show receipts.", {
-            fans: 3,
-            trust: 3,
-            energy: -1,
-          }),
-          O("Protect private recovery", "Energy +5; no schedule change or extra fee.", { energy: 5 }),
-        ],
-      },
-    ];
-    const finales = [
-      {
-        id: "final-thanks",
-        title: "The last date is settled",
-        body: "Today’s receipts and costs are final. No future ticket boosts are being sold.",
-        options: [
-          O("Thank the fans and close the tour", "Trust +5, morale +4; the tour completes now.", {
-            trust: 5,
-            morale: 4,
-          }),
-          O(
-            "Pay a crew appreciation bonus",
-            `$${fee}; quality +3, label reputation +2. The tour completes now.`,
-            { cost: fee, qualityDelta: 3, reputation: 2 },
-          ),
-          O("Celebrate with a quiet evening", "Energy +6, morale +3; the tour completes now.", {
-            energy: 6,
-            morale: 3,
-          }),
-        ],
-      },
-      {
-        id: "final-archive",
-        title: "Choose the tour’s closing story",
-        body: "The final planned day is over. Decide what the artist takes home.",
-        options: [
-          O(
-            "Share the best performance clip",
-            "Fame +3, fans +3; completes now, with no future ticket effect.",
-            { artistFame: 3, fans: 3 },
-          ),
-          O("Publish a sincere tour diary", "Trust +5, reputation +2; completes now.", {
-            trust: 5,
-            reputation: 2,
-          }),
-          O("Keep the ending private", "Energy +6, morale +4; completes now.", { energy: 6, morale: 4 }),
-        ],
-      },
-    ];
-    let event;
-    if (t.day >= t.plannedDays) event = finales[Math.floor(rng(s) * finales.length)];
-    else if (rest) {
-      t.restEventIndex = (t.restEventIndex ?? -1) + 1;
-      event = restEvents[t.restEventIndex % restEvents.length];
-    } else if (
-      Math.min(...t.artists.map((id) => s.artists.find((a) => a.id === id)?.energy ?? 100)) < 30 &&
-      t.day - (t.lastCareDay ?? -7) >= 7
-    ) {
-      t.lastCareDay = t.day;
-      event = {
-        id: "fatigue",
-        title: "Fatigue threatens the next show",
-        body: "At least one touring artist has less than 30 energy. Recovery now can prevent an early ending.",
-        options: [
-          recovery,
-          O("Use a shorter headline set", "Energy +6, quality -5; keep the dates without a fee.", {
-            energy: 6,
-            qualityDelta: -5,
-          }),
-          O(
-            "Gamble on the full performance",
-            "Energy -10, quality -12; 30% chance the tour ends immediately.",
-            { energy: -10, qualityDelta: -12, cancelChance: 0.3 },
-          ),
-        ],
-      };
-    } else if (t.mode === "rival" && t.day >= 7 && !t.recruitmentOffered) {
-      event = { ...tourEvent(s, t), id: "rival-recruit" };
-    } else {
-      t.eventBag ??= [];
-      t.eventBag = t.eventBag.filter((id) => show.some((e) => e.id === id));
-      if (!t.eventBag.length) {
-        t.eventBag = show.map((e) => e.id);
-        for (let i = t.eventBag.length - 1; i > 0; i--) {
-          const j = Math.floor(rng(s) * (i + 1));
-          [t.eventBag[i], t.eventBag[j]] = [t.eventBag[j], t.eventBag[i]];
-        }
-        if (t.eventBag.at(-1) === t.eventLast)
-          [t.eventBag[0], t.eventBag[t.eventBag.length - 1]] = [t.eventBag.at(-1), t.eventBag[0]];
-      }
-      const picked = t.eventBag.pop();
-      event = show.find((e) => e.id === picked);
-      t.eventLast = event.id;
-    }
-    const options = event.options.map((o) => {
-      o = { ...o };
-      if (o.lengthDelta) {
-        const before = t.plannedDays,
-          after = Math.max(t.day, Math.min(t.baseDays * 2, before + o.lengthDelta));
-        o.lengthDelta = after - before;
-        o.hint += ` Itinerary: ${dur(before)} → ${dur(after)} (${o.lengthDelta >= 0 ? "+" : ""}${o.lengthDelta} day${Math.abs(o.lengthDelta) === 1 ? "" : "s"}).`;
-        if (o.restDays) {
-          o.restDays = Math.max(0, o.lengthDelta);
-          o.recoveryEnergy = o.restDays * 9;
-          o.label = "Schedule " + o.restDays + " recovery day(s)";
-          o.hint = `${o.restDays} non-show recovery day(s) start on the next advance; touring label artists recover 9 energy on each day (${o.recoveryEnergy} total). Morale +5 and quality +5 now. Daily operations continue. Itinerary: ${before} → ${after} days.`;
-        }
-        if (!o.lengthDelta) {
-          delete o.restDays;
-          delete o.recoveryEnergy;
-          o.hint += " The itinerary cap prevents extra dates.";
-        }
-      }
-      if (o.tourMult) {
-        const requested = o.tourBoostDays || 7 * (o.tourBoostWeeks || 2),
-          n = Math.min(
-            requested,
-            Math.max(0, t.plannedDays + (o.lengthDelta || 0) - t.day - t.restDays - (o.restDays || 0)),
-          );
-        o.tourBoostDays = n;
-        o.hint = o.hint.replace(/next \d+ show days/i, "next " + n + " show day(s)");
-        o.hint += ` Applies to show numbers ${t.showDays + 1}–${t.showDays + n}; recovery days do not consume the boost.`;
-      }
-      return o;
-    });
-    return describeTourCadence(s, t, {
-      ...event,
-      ...common,
-      options,
-      title: `Day ${t.day} · ${event.title}`,
-      body: `${a.name}: ${event.body} Day ${t.day}/${t.plannedDays} has already settled (${rest ? "recovery, no tickets" : "show " + t.showDays}). ${t.day >= t.plannedDays ? "This closing decision completes the tour; there is no next tour interaction." : "Your choice affects what happens next; another interaction follows the next calendar day. Ticket boosts stack up to ×2.5."} Tour quality ${Math.round(t.quality)}/100.`,
-    });
+    return advance(s);
   }
   // ---- Tours in weeks (CEO runs) ----
   const TW = D.TOUR_WEEKS;
@@ -3757,8 +2860,9 @@
   }
   /** Converts a CEO tour planned in days (an older save) to weeks. */
   function tourToWeeks(s, t) {
-    if (t.byWeek || t.status !== "active") return;
-    const played = Math.floor((t.day || 0) / 7);
+    if (t.byWeek) return;
+    // A finished tour keeps its result and is counted in whole weeks too.
+    const played = t.status === "active" ? Math.floor((t.day || 0) / 7) : Math.ceil((t.day || 0) / 7);
     Object.assign(t, {
       byWeek: true,
       weeksPlayed: played,
@@ -3766,7 +2870,7 @@
       baseWeeks: t.duration,
       restWeeks: Math.ceil((t.restDays || 0) / 7),
       showWeeks: Math.floor((t.showDays || 0) / 7),
-      nextDecision: s.week + 1,
+      nextDecision: t.status === "active" ? s.week + 1 : null,
       awaitingDayEvent: false,
       recoveryQueue: [],
     });
@@ -3786,163 +2890,9 @@
     s.tourDayInWeek = 0;
   }
 
+  /** Older callers' tour step: a week, as on the clock. */
   function advanceTourDay(s) {
-    if (s.company) return advance(s);
-    requireAction(s);
-    if (productionBlock(s)) throw Error("Complete the ready album decision before moving the calendar.");
-    if (s.pendingTourWeek) {
-      s.pendingTourWeek = false;
-      return advance(s, { fromDays: true });
-    }
-    const active = s.tours.filter((t) => t.status === "active");
-    if (!active.length) return advance(s, { fromDays: true });
-    s.tourDayInWeek++;
-    for (const t of active) {
-      const r = TOUR_SCALES.find((r) => r.id === t.scale),
-        m = TOUR_MODES.find((m) => m.id === t.mode),
-        before = t.net;
-      const cost = Math.ceil(t.weekly / 7);
-      s.cash -= cost;
-      t.costs += cost;
-      t.day++;
-      let revenue = 0,
-        rest = false,
-        dailyCost = cost;
-      if (t.restDays > 0) {
-        t.restDays--;
-        rest = true;
-        const recovery = t.recoveryQueue?.[0];
-        for (const id of t.artists) {
-          const a = s.artists.find((a) => a.id === id);
-          if (a) a.energy = clamp(a.energy + (recovery ? recovery.energy : 4));
-        }
-        if (recovery && --recovery.days <= 0) t.recoveryQueue.shift();
-      } else {
-        t.showDays++;
-        t.effects = t.effects.filter((e) => (e.untilDay ?? e.until * 7) >= t.showDays);
-        const boost = Math.min(
-          2.5,
-          t.effects.reduce((n, e) => n * e.mult, 1),
-        );
-        revenue = tourTicketRevenue(r, m, t.demand, t.quality, t.showDays, boost, 0.9 + rng(s) * 0.2);
-        if (s.company) {
-          // The tour manager's lift; the forecast reads it from the tour.
-          t.teamGate = hooks.product("tourGate", s, t);
-          revenue = Math.round(revenue * t.teamGate);
-        }
-        const venueFee = Math.round(revenue * 0.15);
-        s.cash += revenue - venueFee;
-        t.revenue += revenue;
-        t.costs += venueFee;
-        dailyCost += venueFee;
-        for (const id of t.artists) {
-          const a = s.artists.find((a) => a.id === id);
-          if (!a) continue;
-          a.energy = clamp(a.energy - (m.drain / 7) * (s.company ? hooks.product("tourDrain", s, t, a) : 1));
-          a.fame = clamp(a.fame + (t.mode === "solo" ? 3 : 2) / 7);
-          a.fans = clamp(a.fans + (t.mode === "solo" ? 4 : 2) / 7, 0, 1000);
-          a.morale = clamp(a.morale + 0.12);
-          a.career.showDays++;
-          if (t.showDays % (t.mode === "solo" ? 7 : 14) === 0) a.xp++;
-          if (t.mode === "solo" && t.showDays % 14 === 0)
-            a.talent = Math.min(trainingInfo(s, a).cap, a.talent + 1);
-        }
-      }
-      t.elapsed = Math.min(t.duration, Math.floor(t.showDays / 7));
-      t.net = t.revenue - t.costs;
-      t.history.push({
-        week: s.week,
-        day: t.day,
-        calendarDay: s.tourDayInWeek,
-        show: t.showDays,
-        revenue,
-        cost: dailyCost,
-        totalCosts: t.costs,
-        net: t.net,
-        rest,
-        quality: t.quality,
-      });
-      checkTourProfit(s, t);
-      t.lastDayRest = rest;
-      const energy = Math.min(...t.artists.map((id) => s.artists.find((a) => a.id === id)?.energy ?? 0));
-      if (energy <= 2) endTour(s, t, "Exhaustion forced cancellation during the settled day");
-    }
-    const budget = tourInteractionBudget(s),
-      due = active
-        .filter(
-          (t) =>
-            t.status === "active" &&
-            (t.day >= t.plannedDays ||
-              (t.day >= (t.nextInteractionDay ?? 1) &&
-                (!t.reviewAfterShow || t.showDays >= t.reviewAfterShow))),
-        )
-        .sort(
-          (a, b) =>
-            Number(b.day >= b.plannedDays) - Number(a.day >= a.plannedDays) ||
-            (a.lastInteractionAt ?? 0) - (b.lastInteractionAt ?? 0),
-        );
-    if (budget.count < 3 && due.length) {
-      const t = due[0];
-      budget.count++;
-      t.awaitingDayEvent = true;
-      s.eventQueue.push(tourDailyEvent(s, t, t.lastDayRest));
-    }
-    for (const t of active)
-      if (t.status === "active" && t.day >= t.plannedDays && !t.awaitingDayEvent)
-        endTour(s, t, "The final planned day completed; no extra review was needed", true);
-    if (s.tourDayInWeek >= 7) s.pendingTourWeek = true;
-    s.event = s.eventQueue.shift() || null;
-    if (!s.event && s.pendingTourWeek) {
-      s.pendingTourWeek = false;
-      return advance(s, { fromDays: true });
-    }
-    return s;
-  }
-  function applyDailyTourChoice(s, e, o) {
-    const t = s.tours.find((t) => t.id === e.tour);
-    if (!t || t.status !== "active") return;
-    if (o.qualityDelta) t.quality = clamp(t.quality + o.qualityDelta);
-    if (o.lengthDelta)
-      t.plannedDays = Math.max(t.day, Math.min(t.baseDays * 2, t.plannedDays + o.lengthDelta));
-    if (o.restDays) {
-      t.restDays += o.restDays;
-      if (o.recoveryEnergy) {
-        t.recoveryQueue ??= [];
-        t.recoveryQueue.push({ days: o.restDays, energy: o.recoveryEnergy / o.restDays });
-      }
-    }
-    if (o.tourCash) {
-      s.cash += o.tourCash;
-      t.revenue += o.tourCash;
-      t.otherRevenue = (t.otherRevenue || 0) + o.tourCash;
-      t.net = t.revenue - t.costs;
-      t.history.push({
-        week: s.week,
-        day: t.day,
-        event: true,
-        revenue: o.tourCash,
-        cost: 0,
-        net: t.net,
-        totalCosts: t.costs,
-      });
-    }
-    const oldEffects = t.effects.length;
-    applyTourChoice(s, e, o);
-    for (let i = oldEffects; i < t.effects.length; i++)
-      t.effects[i].untilDay = t.showDays + (o.tourBoostDays || 7 * (o.tourBoostWeeks || 2));
-    if (o.tourPause) {
-      t.restDays += o.tourPause * 7;
-      t.plannedDays = Math.min(t.baseDays * 2, t.plannedDays + o.tourPause * 7);
-      t.pause = 0;
-    }
-    checkTourProfit(s, t);
-    scheduleTourReview(s, t, o);
-    t.awaitingDayEvent = false;
-    if (t.status === "active") {
-      const min = Math.min(...t.artists.map((id) => s.artists.find((a) => a.id === id)?.energy ?? 0));
-      if (min <= 2) endTour(s, t, "Exhaustion forced cancellation after today’s decision");
-      else if (t.day >= t.plannedDays) endTour(s, t, "The final planned tour day was completed", true);
-    }
+    return advance(s);
   }
 
   const api = {
@@ -4022,8 +2972,6 @@
     signingFee,
     systems: SYS,
     roll,
-    tourInteractionBudget,
-    tourChoiceGap,
     advanceTourToNextActivity,
     tourRemainingForecast,
     tourTicketRevenue,
@@ -4044,7 +2992,6 @@
     autoEnterAwards,
     enterAwards,
     resolveAnnualAwards,
-    makeCEOEvent,
     ALBUM_ADDONS,
     TOUR_SCALES,
     TOUR_MODES,

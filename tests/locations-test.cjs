@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 // Recording locations and paid gigs.
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
@@ -8,7 +9,7 @@ function test(name, fn) {
   count++;
 }
 function label(seed = 11) {
-  const s = G.create(seed, { ceo: false });
+  const s = quiet(seed);
   s.cash = 500000;
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
@@ -84,11 +85,11 @@ test("New labels and albums without a location work as before", () => {
   assert.equal(G.planCost(s, { location: "" }), 0);
 });
 
-test("Locations above the label rank are locked", () => {
+test("Locations above the label's phase are locked", () => {
   const { s, a } = label();
-  assert.throws(() => album(s, a, "rooftop"), /Reach label rank 2/);
+  assert.throws(() => album(s, a, "rooftop"), /Reach phase 2/);
   assert.equal(G.locationQuote(s, "rooftop", "Rap").locked, true);
-  s.rank = 2;
+  s.company.phase = 2;
   assert.equal(album(s, a, "rooftop", "Rap").location, "rooftop");
 });
 
@@ -97,7 +98,7 @@ test("Rejected plans leave the label untouched", () => {
   const before = snapshot(s);
   assert.throws(() => album(s, a, "nowhere"), /Unknown recording location/);
   assert.throws(() => album(s, a, 7), /Unknown recording location/);
-  assert.throws(() => album(s, a, "island"), /Reach label rank 5/);
+  assert.throws(() => album(s, a, "island"), /Reach phase 5/);
   assert.equal(snapshot(s), before);
   s.cash = 4300;
   const poor = snapshot(s);
@@ -133,7 +134,8 @@ test("Rent is added to the album cost and the quote", () => {
 
 test("A location adds its boost only to the stages it lists", () => {
   const { s, a } = label();
-  const p = album(s, a, "barn", "Pop"); // Pop is Fair at the Barn Loft: no affinity row
+  a.genre = "Pop"; // an album is in its artist's genre; Pop is Fair at the Barn Loft: no affinity row
+  const p = album(s, a, "barn", "Pop");
   const id = rows(preview(s, p, 0), "Location · Barn Loft"),
     write = rows(preview(s, p, 1), "Location · Barn Loft"),
     perform = rows(preview(s, p, 2), "Location · Barn Loft");
@@ -260,7 +262,7 @@ test("A gig costs energy, moves morale within its range and starts a cooldown", 
   assert.equal(a.morale, 70 + r.morale);
   assert.equal(s.gigs.played, 1);
   assert.equal(s.gigs.earned, r.pay);
-  assert.throws(() => G.playGig(s, a.id, "bar"), /Next gig available in 3 weeks/);
+  assert.throws(() => G.playGig(s, a.id, "bar"), new RegExp(`Next gig in week ${s.week + 3} \\(3 weeks\\)`));
   for (let i = 0; i < g.cooldown - 1; i++) {
     while (s.event) G.choose(s, 2);
     G.advance(s);
@@ -276,7 +278,7 @@ test("A gig costs energy, moves morale within its range and starts a cooldown", 
 
 test("Festival gigs add fans, artist fame and career XP", () => {
   const { s, a } = label();
-  s.rank = 3;
+  s.company.phase = 3;
   const fans = a.fans,
     xp = a.xp,
     fame = a.fame;
@@ -288,7 +290,7 @@ test("Festival gigs add fans, artist fame and career XP", () => {
 
 test("Gigs are refused when locked, recording, touring, out of contract or during an event", () => {
   const { s, a } = label();
-  assert.throws(() => G.playGig(s, a.id, "college"), /Reach label rank 2/);
+  assert.throws(() => G.playGig(s, a.id, "college"), /Reach phase 2/);
   assert.throws(() => G.playGig(s, a.id, "nope"), /Unknown gig/);
   let before = snapshot(s);
   s.event = { title: "x", body: "y", options: [] };

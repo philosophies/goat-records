@@ -154,8 +154,6 @@ test("saves keep the cause log within its size and refuse broken entries", () =>
   const bad = roundTrip(s);
   bad.company.why[0].parts = "nope";
   assert.equal(G.validSystemsSave(bad), false);
-  const c = G.create(101, { ceo: false });
-  assert.equal(G.noteWhy(c, { kind: "tier", who: "x", title: "y" }), null);
 });
 
 console.log(`\n${count} why tests passed.`);

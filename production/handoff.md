@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T88 removing classic paths from the engine
-**Next step:** Finish T88: remove classic paths and day-based tour code from the engine and interface, moving classic-only assertions to the frozen build. design/spine.md is the reference.
+**Current task:** T92 weekly revenue on the top bar
+**Next step:** Build T92, then T93 outcome storylines and T94 the drama review. design/spine.md is the reference.
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

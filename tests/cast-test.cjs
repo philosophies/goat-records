@@ -127,13 +127,4 @@ test("executives, team members and directors come from the cast too", () => {
   assert.ok(execs > 0 && crew > 0 && seats > 0, `${execs} execs, ${crew} crew, ${seats} directors`);
 });
 
-test("classic runs never draw from the cast", () => {
-  const c = G.create(3, { ceo: false });
-  c.cash = 1e6;
-  for (let i = 0; i < 10; i++) {
-    G.paidScout(c, 0);
-    assert.ok(c.candidates.every((a) => !a.castId));
-  }
-});
-
 console.log(`\n${count} cast tests passed.`);

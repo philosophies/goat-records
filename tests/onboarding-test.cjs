@@ -21,11 +21,6 @@ test("new CEO runs start with the checklist; classic runs, old saves and second 
   const s = G.create(111, { ceo: true });
   assert.deepEqual(s.company.onboarding, { on: true, done: [], tips: [], mentor: { on: true, seen: [] } });
   assert.equal(G.starterGoals(s).length, 5);
-  assert.equal(G.create(111, { ceo: false }).company, undefined);
-  const old = roundTrip(s);
-  delete old.company.onboarding;
-  old.week = 40;
-  assert.equal(G.migrate(old).company.onboarding, undefined);
 });
 
 test("a goal pays its reward once, at the settlement after it is met", () => {
@@ -92,8 +87,6 @@ test("skipping turns the checklist and fast album off; it can be turned back on"
   G.setStarter(s, true);
   settle(s);
   assert.ok(goal(s, "sign").done);
-  const c = G.create(111, { ceo: false });
-  assert.throws(() => G.setStarter(c, true), /no starter checklist/);
 });
 
 test("tips appear once, the first time each matters, and stay quiet when off", () => {

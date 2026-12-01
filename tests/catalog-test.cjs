@@ -275,8 +275,6 @@ test("older saves load with a catalog and their albums classed", () => {
   const bad = roundTrip(loaded);
   bad.company.catalog.offers.push({ id: 1, kind: "bootleg", expires: 9 });
   assert.equal(G.validSystemsSave(bad), false);
-  const classic = G.create(64, { ceo: false });
-  assert.equal(classic.company, undefined);
 });
 
 console.log(`\n${count} catalog tests passed.`);

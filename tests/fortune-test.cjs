@@ -42,7 +42,6 @@ test("options are rated from safe to bold by what they put at stake", () => {
       null,
       null,
     ]);
-  assert.deepEqual(G.optionRisks(G.create(78, { ceo: false }), e), [null, null, null]);
 });
 
 test("each rating's outcomes, and what they are worth on average", () => {

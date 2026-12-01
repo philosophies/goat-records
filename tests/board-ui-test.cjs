@@ -145,11 +145,6 @@ assert.doesNotMatch(scene, /boardSceneNext/);
 assert.doesNotMatch(scene, /fresh/, "nothing animates");
 click({ action: "boardSceneDone" });
 
-// A classic run has no boardroom card.
-run(`state = G.create(5, { ceo: false }); save(); render();`);
-click({ tab: "office" });
-assert.doesNotMatch(html("content"), /BOARDROOM/);
-
 console.log(
   "PASS board interface harness: funding without a board, the angel bringing a board, directors with portraits and reasons, meeting, promising and favors, the review scene step by step and at once with reduced motion, classic runs untouched",
 );

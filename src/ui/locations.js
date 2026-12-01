@@ -55,7 +55,7 @@ function locationFields() {
     .map((l) => {
       const off = l.locked || l.booked,
         note = l.locked
-          ? `rank ${l.rank}`
+          ? `phase ${l.rank}`
           : l.booked
             ? "booked"
             : `${money(l.rentNow)} rent · level ${l.level}`;
@@ -74,7 +74,7 @@ function locationQuoteLine(plan) {
       .map((x) => `${x.name} ${locSigned(x.value)}`)
       .join(", "),
     fit = q.affinity;
-  return `<p class="location-line fit-${fit.name.toLowerCase()}"><b>${esc(q.name)} · level ${q.level} · rent ${money(q.rent)}</b><br>${esc(plan.genre)} affinity ${fit.name}: ${locSigned(fit.points)} to every stage. Location boosts: ${boosts}. Total ${locSigned(q.total)} stage points (about ${locSigned(Math.round(q.total / 5))} quality).${q.signature ? " The first album here reveals its signature theme." : ""}${q.locked ? " Locked at your rank." : q.booked ? " Booked by another album." : ""}</p>`;
+  return `<p class="location-line fit-${fit.name.toLowerCase()}"><b>${esc(q.name)} · level ${q.level} · rent ${money(q.rent)}</b><br>${esc(plan.genre)} affinity ${fit.name}: ${locSigned(fit.points)} to every stage. Location boosts: ${boosts}. Total ${locSigned(q.total)} stage points (about ${locSigned(Math.round(q.total / 5))} quality).${q.signature ? " The first album here reveals its signature theme." : ""}${q.locked ? " Locked until a later phase." : q.booked ? " Booked by another album." : ""}</p>`;
 }
 
 /* ---------------- Gigs on the artist card ---------------- */
@@ -109,7 +109,7 @@ function locationCard(l) {
           ((l.xp - G.LOCATION_LEVELS.xp[l.level - 1]) / (l.nextXp - G.LOCATION_LEVELS.xp[l.level - 1])) * 100,
         )
       : 100;
-  return `<article class="card location-card ${l.locked ? "locked" : ""}" style="--accent:${l.accent}"><div class="location-head">${locPixels(l.icon, l.accent, 48, l.name)}<div><span class="tag">${l.locked ? `Locked · ${state.company ? "phase" : "rank"} ${l.rank} ${esc(l.rankName)}` : l.booked ? "Booked · in production" : `Level ${l.level} / ${G.LOCATION_LEVELS.max}`}</span><h3>${esc(l.name)}</h3>${locLevelPips(l.level)}</div></div><p>${esc(l.text)}</p><div class="progress" title="${l.nextXp ? `${l.xp} / ${l.nextXp} experience` : "Top level"}"><span style="width:${progress}%"></span></div><div class="metrics"><span>Rent <b>${money(l.rentNow)}</b></span><span>${state.company ? "Phase" : "Rank"} <b>${l.rank}</b></span><span>Albums <b>${st?.albums || 0}</b></span><span>Best quality <b>${st?.bestQuality || "—"}</b></span><span>Experience <b>${l.xp}${l.nextXp ? " / " + l.nextXp : " · MAX"}</b></span><span>Releases <b>${st?.releases || 0}</b></span></div><p>Boosts: ${esc(locBoostText(l, l.level))}<br>Genres: ${esc(locGenreText(l))}<br>Signature theme: <b>${l.themeKnown ? esc(l.theme) : "?"}</b></p></article>`;
+  return `<article class="card location-card ${l.locked ? "locked" : ""}" style="--accent:${l.accent}"><div class="location-head">${locPixels(l.icon, l.accent, 48, l.name)}<div><span class="tag">${l.locked ? `Locked · phase ${l.rank} ${esc(l.rankName)}` : l.booked ? "Booked · in production" : `Level ${l.level} / ${G.LOCATION_LEVELS.max}`}</span><h3>${esc(l.name)}</h3>${locLevelPips(l.level)}</div></div><p>${esc(l.text)}</p><div class="progress" title="${l.nextXp ? `${l.xp} / ${l.nextXp} experience` : "Top level"}"><span style="width:${progress}%"></span></div><div class="metrics"><span>Rent <b>${money(l.rentNow)}</b></span><span>Phase <b>${l.rank}</b></span><span>Albums <b>${st?.albums || 0}</b></span><span>Best quality <b>${st?.bestQuality || "—"}</b></span><span>Experience <b>${l.xp}${l.nextXp ? " / " + l.nextXp : " · MAX"}</b></span><span>Releases <b>${st?.releases || 0}</b></span></div><p>Boosts: ${esc(locBoostText(l, l.level))}<br>Genres: ${esc(locGenreText(l))}<br>Signature theme: <b>${l.themeKnown ? esc(l.theme) : "?"}</b></p></article>`;
 }
 function gigTable() {
   const r = G.rank(state);
@@ -125,7 +125,7 @@ function locationsScreen() {
     locations
       .map(
         (l) =>
-          `<button data-tab="location:${l.id}">${esc(l.name)} <small>${l.locked ? "Locked · rank " + l.rank : l.booked ? "Booked" : money(l.rentNow) + " rent"}</small></button>`,
+          `<button data-tab="location:${l.id}">${esc(l.name)} <small>${l.locked ? "Locked · phase " + l.rank : l.booked ? "Booked" : money(l.rentNow) + " rent"}</small></button>`,
       )
       .join("");
   return `<div class="sectionhead"><h2>Recording locations</h2><span class="muted">${visited} of ${list.length} visited</span></div><div class="destination-list">${buttons(list.filter((l) => !l.locked))}</div><details class="decision-details"><summary>Locked studios</summary><div class="destination-list">${buttons(list.filter((l) => l.locked))}</div></details>`;

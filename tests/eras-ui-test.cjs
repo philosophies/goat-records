@@ -74,8 +74,4 @@ click({ tab: "market" });
 assert.match(screen(), /Invested early: touring \+15% until week/);
 assert.match(screen(), /Tour tickets<\/td><td class="up">×1\.50/);
 
-// Classic runs show no era.
-run(`state = G.create(61, { ceo: false }); save(); render();`);
-assert.match(element("trend").textContent, /^Trending: /);
-
 console.log("Eras interface harness passed.");

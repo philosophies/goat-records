@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
 let count = 0;
@@ -33,7 +34,7 @@ function step(s) {
   G.advance(s);
 }
 function ready(seed = 18, addOns = []) {
-  const s = G.create(seed, { ceo: false });
+  const s = quiet(seed);
   s.cash = 500000;
   s.fame = 200;
   s.rank = 4;
@@ -69,18 +70,6 @@ function fixture(seed = 18) {
 function book(f, scale = "regional", mode = "solo", partnerId = null) {
   return G.startTour(f.s, { albumId: f.p.id, scale, mode, partnerId, rivalId: f.s.rivalArtists[0].id });
 }
-test("Six rooms progress monotonically in equipment, crew, build cost and upkeep", () => {
-  assert.equal(G.BOOTHS.length, 6);
-  for (let i = 1; i < 6; i++)
-    for (const k of ["equipment", "team", "cost", "upkeep"]) assert.ok(G.BOOTHS[i][k] > G.BOOTHS[i - 1][k]);
-  const s = G.create(2, { ceo: false });
-  s.cash = 100000;
-  assert.throws(() => G.build(s, 5), /label rank/);
-  s.fame = 200;
-  s.rank = 4;
-  G.build(s, 5);
-  assert.equal(G.upkeep(s), 900);
-});
 test("Rooms improve all genres without an affinity table", () => {
   const { s, a, p } = ready();
   p.production.stage = 2;
@@ -108,7 +97,7 @@ test("Every add-on adds exactly one elapsed production week across all package c
   }
 });
 test("A Star Producer is paid once for this album and does not boost later projects for free", () => {
-  const s = G.create(3, { ceo: false });
+  const s = quiet(3);
   s.cash = 100000;
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
@@ -126,7 +115,7 @@ test("A Star Producer is paid once for this album and does not boost later proje
   assert.deepEqual(copy.albums[0].addOns, []);
 });
 test("Invalid or duplicate add-ons do not charge or mutate a plan", () => {
-  const s = G.create(3, { ceo: false });
+  const s = quiet(3);
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0],
     before = JSON.stringify(s);
@@ -171,6 +160,8 @@ test("An extended campaign is assessed after the extended earning window, not at
   const { s, p } = fixture(22);
   p.age = 11;
   p.salesWeeks = 15;
+  // No checkpoint card this time: in a CEO run the team would answer it and could extend the run again.
+  p.eventsSeen = [3, 6, 9, 12];
   G.advance(s);
   assert.equal(p.expectation.assessed, false);
   clearEvents(s);
@@ -215,6 +206,4 @@ test("Tours require proven popularity and enough booking cash", () => {
   s.cash = 0;
   assert.throws(() => G.startTour(s, { albumId: p.id }), /Booking/);
 });
-console.log(
-  `${count} room, package, expectation and tour-eligibility tests passed. Daily tour behavior is covered in industry-test.cjs.`,
-);
+console.log(`${count} room, package, expectation and tour-eligibility tests passed.`);

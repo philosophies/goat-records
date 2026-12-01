@@ -180,7 +180,7 @@ function validProductionSave(s) {
         Number.isInteger(d.artistLevel) &&
         d.artistLevel >= 1 &&
         // CEO runs: careers go to level 30 (T49); classic careers stop at 10.
-        d.artistLevel <= (s.company ? G.LEVELS.cap.superstar : 10) &&
+        d.artistLevel <= G.LEVELS.cap.superstar &&
         Number.isInteger(d.rerollLimit) &&
         d.rerollLimit === Math.min(3, d.artistLevel) &&
         Number.isInteger(d.rerollsUsed) &&
@@ -259,9 +259,7 @@ function readAlbumPlan() {
       artistId: $("artist").value,
       boothId: $("booth").value,
       // A CEO album is in its artist's genre.
-      genre: state.company
-        ? state.artists.find((a) => a.id === Number($("artist").value))?.genre
-        : $("genre").value,
+      genre: state.artists.find((a) => a.id === Number($("artist").value))?.genre,
       audience: $("audience").value,
       budget: $("budget").value,
       title: $("title").value,
@@ -282,8 +280,7 @@ function updateAlbumQuote() {
     return;
   }
   const inspiration = G.inspirationInfo(a);
-  if (state.company && $("album-genre"))
-    $("album-genre").textContent = `Genre: ${a.genre}, the artist's own.`;
+  if ($("album-genre")) $("album-genre").textContent = `Genre: ${a.genre}, the artist's own.`;
   const selected = selectedAddons(),
     plan = readAlbumPlan(),
     base = Number($("budget").value) || 4000,
@@ -313,14 +310,10 @@ function weeksText(days) {
   return [weeks, rest].filter(Boolean).join(" ") || "0 days";
 }
 /** A tour's day on the label's calendar, as the top bar gives it: "week 14, day 3". */
-function tourPoint(t, day) {
-  const at = t.startWeek * 7 + (t.startDay || 0) + day - 1;
-  return `week ${Math.floor(at / 7)}, day ${(at % 7) + 1}`;
-}
 /** The options on a decision card. CEO runs hide what an option will do until it is chosen. */
 function eventOptions(s) {
   const e = s.event,
-    risks = s.company ? G.optionRisks(s, e) : [],
+    risks = G.optionRisks(s, e),
     hidden = !outcomesShown();
   return e.options
     .map((o, i) => {
@@ -334,15 +327,6 @@ function eventOptions(s) {
     })
     .join("");
 }
-function tourReviewText(t) {
-  if (t.awaitingDayEvent) return "Current decision pending · your selection sets the next review.";
-  const remaining = Math.max(0, 3 - G.tourInteractionBudget(state).count),
-    target = Math.max(t.day + 1, t.nextInteractionDay ?? t.day + 1),
-    earliest = remaining ? target : Math.max(target, t.day + 8 - state.tourDayInWeek);
-  if (earliest > t.plannedDays)
-    return `The tour ends in ${tourPoint(t, t.plannedDays)}; no more reviews before it closes.`;
-  return `Next review: ${tourPoint(t, earliest)}${t.reviewAfterShow ? " / after show #" + t.reviewAfterShow : ""}${remaining ? "" : " (next label week)"}. ${remaining} more tour decision(s) available this week across all tours.`;
-}
 function tourCards(status, artistId) {
   return [...state.tours]
     .reverse()
@@ -354,26 +338,7 @@ function tourCards(status, artistId) {
         last = t.history.filter((h) => !h.event && !h.rest).at(-1),
         prior = t.history.at(-2)?.net ?? -t.upfront,
         recovered = t.costs ? Math.min(100, (t.revenue / t.costs) * 100) : 0;
-      if (t.byWeek) return weekTourCard(t, scale, mode, prior, recovered);
-      const projection = G.tourRemainingForecast(t);
-      const card = `<article id="tour-${t.id}" class="card tour-card"><div class="sectionhead"><div><span class="tag">${t.status.toUpperCase()} · ${scale.name} · ${mode.name}</span><h3>${esc(t.artistName)} / ${esc(t.title)}</h3><p>${t.partnerName ? "With " + esc(t.partnerName) : t.rival ? "With rival " + esc(t.rival.name) : "Solo headliner"} · ${weeksText(t.day)} of ${weeksText(t.plannedDays)} played · quality ${Math.round(t.quality)}/100${t.restDays ? " · " + t.restDays + " recovery days scheduled" : ""}</p></div><div class="tour-net ${t.net >= 0 ? "positive" : "negative"}"><small>${t.net >= 0 ? "PROFITABLE" : "UPFRONT LOSS / RECOVERING"}</small><b data-tour-money="${t.net}" data-tour-from="${t.history.length ? prior : 0}" data-tour-key="${t.id}-${t.history.length}-${t.status}">${money(t.net)}</b></div></div><div class="metrics"><span>Tour receipts <b>${money(t.revenue)}</b></span><span>Tour costs & venue fees <b>${money(t.costs)}</b></span><span>Daily operating <b>${money(Math.ceil(t.weekly / 7))}</b></span><span>Last show receipts <b>${money(last?.revenue || 0)}</b></span></div>${t.status === "active" && state.company ? tourRateLine(G.tourRateOf(state, t), "Ticket rate today") : ""}${t.status === "active" ? `<p class="tour-projection"><b>Projected finish: ${money(projection.net)} net at the end (${tourPoint(t, t.plannedDays)})</b><br>${t.net >= 0 ? "Currently profitable" : projection.breakEvenDay ? "Estimated break-even: " + tourPoint(t, projection.breakEvenDay) : "Current itinerary does not forecast break-even"}. ${t.restDays} recovery days pending · next show #${t.showDays + 1}.<br>${tourReviewText(t)}<br><small>Uses current quality, remaining dates and confirmed ticket boosts. Future choices and ticket variation can change this.</small></p>` : ""}<div class="tour-recovery"><span style="--recovered:${recovered}%"></span></div><small>${Math.round(recovered)}% of tour-specific costs recovered. Includes setup, daily operations, 15% venue fees and event costs. Regular label salaries and album revenue are outside this tour net.</small><div class="tour-week-history">${t.history
-        .slice(-21)
-        .map(
-          (h) =>
-            `<div class="${h.net >= 0 ? "positive" : "negative"}"><small>${h.calendarDay ? `W${h.week} D${h.calendarDay}` : h.day ? tourPoint(t, h.day).replace(/week (\d+), day (\d)/, "W$1 D$2") : "W" + h.week}${h.rest ? " · REST" : h.event ? " · EVENT" : ""}</small><b>${money(h.net)}</b></div>`,
-        )
-        .join("")}</div><p>${t.artists
-        .map((id) => {
-          const a = state.artists.find((a) => a.id === id);
-          return a ? `${esc(a.name)} · energy ${Math.round(a.energy)} · morale ${Math.round(a.morale)}` : "";
-        })
-        .filter(Boolean)
-        .join(
-          "<br>",
-        )}</p>${t.status === "active" ? `<button data-action="cancelTour" data-id="${t.id}" ${disable(blocked())}>End remaining tour dates</button>` : `<p>${esc(t.reason)}</p>`}</article>`;
-      return t.status === "active"
-        ? card
-        : `<details class="archive-item"><summary><span><b>${esc(t.title)}</b><small>${esc(t.artistName)} · ${scale.name} · ${esc(t.status)} · ${weeksText(t.day)}</small></span><span class="archive-stat">${money(t.net)}<small>net · quality ${Math.round(t.quality)}</small></span></summary>${card}</details>`;
+      return weekTourCard(t, scale, mode, prior, recovered);
     })
     .join("");
 }
@@ -452,12 +417,8 @@ function updateTourQuote(refreshPartners = false) {
   }
   try {
     const q = G.tourQuote(state, plan);
-    if (state.company)
-      $("tourQuote").innerHTML =
-        `<b>${money(q.upfront)} booking cost · ${money(q.weekly)} a week to run, plus 15% of ticket sales to venues</b>${tourRateLine(q.rate)}<p>${q.mode.description}<br>Energy needed: ${q.mode.minEnergy} for each label artist; each week on the road takes about ${q.mode.drain}. Planned ${plural(q.scale.weeks, "week")} on the road.<br>Forecast tickets ${money(q.forecast)} against ${money(q.cost)} of tour costs: <strong>${money(q.expectedNet)} net</strong> before tour decisions and regular label pay. ${q.breakEvenDay ? `Pays back in tour week ${Math.ceil(q.breakEvenDay / 7)} of ${q.scale.weeks}.` : "This plan does not pay back; build demand or change the lineup."}<br>The forecast uses today's quality and ticket rate, without later boosts, rest weeks or changes to the plan. Ticket sales vary by ±10% a week, and tour decisions can change quality, add or drop weeks, book rest or end the tour.</p>`;
-    else
-      $("tourQuote").innerHTML =
-        `<b>${money(q.upfront)} booking cost · ${money(Math.ceil(q.weekly / 7))}/show or recovery day, plus venue commission</b>${tourRateLine(q.rate)}<p>${q.mode.description}<br>Energy required: ${q.mode.minEnergy} per label artist; drain roughly ${(q.mode.drain / 7).toFixed(1)} per show day. Planned ${q.scale.weeks} weeks, one show a day.<br>Forecast ticket revenue ${money(q.forecast)} against ${money(q.cost)} tour-specific costs: <strong>${money(q.expectedNet)} net</strong> before events and regular label salaries. ${q.breakEvenDay ? "Baseline break-even: day " + q.breakEvenDay + " of " + q.scale.weeks * 7 + " (" + weeksText(q.breakEvenDay) + " in)" : "Baseline does not reach break-even in this itinerary; improve demand or change the lineup."}<br>Baseline uses current quality and the exact live daily ticket formula, without future event boosts, event fees, recovery days or extensions. Ticket variation ±10%; daily events can wildly change quality, add or remove dates, require recovery or end the tour. Forecast costs include 15% venue commission; event fees are additional.</p>`;
+    $("tourQuote").innerHTML =
+      `<b>${money(q.upfront)} booking cost · ${money(q.weekly)} a week to run, plus 15% of ticket sales to venues</b>${tourRateLine(q.rate)}<p>${q.mode.description}<br>Energy needed: ${q.mode.minEnergy} for each label artist; each week on the road takes about ${q.mode.drain}. Planned ${plural(q.scale.weeks, "week")} on the road.<br>Forecast tickets ${money(q.forecast)} against ${money(q.cost)} of tour costs: <strong>${money(q.expectedNet)} net</strong> before tour decisions and regular label pay. ${q.breakEvenDay ? `Pays back in tour week ${Math.ceil(q.breakEvenDay / 7)} of ${q.scale.weeks}.` : "This plan does not pay back; build demand or change the lineup."}<br>The forecast uses today's quality and ticket rate, without later boosts, rest weeks or changes to the plan. Ticket sales vary by ±10% a week, and tour decisions can change quality, add or drop weeks, book rest or end the tour.</p>`;
     $("bookTour").disabled =
       blocked() ||
       G.busy(state, q.artist.id) ||
@@ -528,7 +489,7 @@ function scouting() {
         const q = G.contractQuote(state, a, 1),
           fee = G.signingFee(state, a, q),
           // A CEO label with nobody signed may sign one artist whatever its reputation.
-          lowRep = state.reputation < 30 && !(state.company && !state.artists.length);
+          lowRep = state.reputation < 30 && state.artists.length > 0;
         return `<article class="card"><span class="tag">${a.genre}</span><h3>${esc(a.name)}</h3><p>${a.age} artist · ${a.audience} audience</p>${typeof castBlurb === "function" ? castBlurb(a) : ""}<div class="metrics"><span>Craft <b>${a.talent}</b></span><span>Potential <b>${a.potential}</b></span><span>Fans <b>${Math.round(a.fans)}</b></span><span>Fame <b>${Math.round(a.fame)}</b></span><span>Reputation <b>${a.reputation}</b></span></div><p>Market value ${money(G.artistValue(a))}<br>Salary on signing ${money(q.wage)}/week</p><label>Album commitment<select id="sign-term-${a.id}">${termOptions(a)}</select></label><button data-action="sign" data-id="${a.id}" ${disable(blocked() || state.artists.length >= G.slots(state) || lowRep || state.cash < fee)}>Sign selected terms</button>${fee < q.fee ? `<p class="muted starter-free">Your first signing is free while the starter checklist is on: no advance (usually ${money(q.fee)} for one album).</p>` : ""}${state.company && state.cash < fee ? `<p class="muted">Short by ${money(fee - state.cash)} even for one album. <button class="link" data-tab="board">Funding and the board</button></p>` : ""}</article>`;
       })
       .join("") || '<div class="empty">No prospects left. Choose a scouting budget above.</div>'
@@ -604,8 +565,7 @@ function annualAwards() {
       : `<p class="plan-quote">Year ${year} entries close after week ${year * 52}. Winners receive $8,000 per genre plus label fame and artist career recognition. Attendance spending cannot buy a win.</p><div class="grid">${G.GENRES.map(
           (g) => {
             const eligible = G.awardEligible(state, year, g);
-            if (state.company) return autoAwardCard(g, eligible, program.entries[g]);
-            return `<article class="card"><span class="tag">${g}</span><h3>${g} Album of the Year</h3><label>Eligible album<select id="award-${roleKey(g)}"><option value="">No entry</option>${eligible.map((p) => `<option value="${p.id}" ${program.entries[g] === p.id ? "selected" : ""}>${esc(p.title)} · ${p.quality}/100 · released W${p.releaseWeek}</option>`).join("")}</select></label><button data-action="awardEntry" data-genre="${g}" data-year="${year}" ${disable(blocked() || closed)}>Save genre entry</button><p>${program.entries[g] ? "Entered: " + esc(state.albums.find((p) => p.id === program.entries[g])?.title || "Unavailable") : "No entry submitted."}</p></article>`;
+            return autoAwardCard(g, eligible, program.entries[g]);
           },
         ).join("")}</div>`
   }`;
@@ -729,13 +689,9 @@ function newsFeed() {
 /** Which forms the open sheet holds, so their live quotes refresh. */
 let sheetForms = { album: false, tour: false },
   sheetSection = "";
-/** Steps time once: to the next tour activity while a tour is on the road, else one week. */
+/** Steps time one week. */
 function advanceOnce() {
-  act(() =>
-    !state.company && state.tours.some((t) => t.status === "active")
-      ? G.advanceTourToNextActivity(state)
-      : G.advance(state),
-  );
+  act(() => G.advance(state));
 }
 const panelHistory =
   typeof window !== "undefined" && typeof window.history?.pushState === "function" ? window.history : null;
@@ -803,8 +759,8 @@ function render() {
       : `<span class="stars">${"★".repeat(rank.rank)}<i>${"★".repeat(G.RANKS.length - rank.rank)}</i></span> ${esc(rank.name)}`,
   );
   $("date").innerHTML =
-    // On phones the words shorten to their first letters (Y01 · W1 · D1).
-    `Y<span class="date-long">EAR </span>${String(1 + Math.floor((s.week - 1) / 52)).padStart(2, "0")} · W<span class="date-long">EEK </span>${1 + ((s.week - 1) % 52)}${s.company ? "" : ` · D<span class="date-long">AY </span><span id="dateDay">${GoatClock.day()}</span>`}`;
+    // On phones the words shorten to their first letters (Y01 · W1).
+    `Y<span class="date-long">EAR </span>${String(1 + Math.floor((s.week - 1) / 52)).padStart(2, "0")} · W<span class="date-long">EEK </span>${1 + ((s.week - 1) % 52)}`;
   const era = G.currentEra?.(s);
   $("trend").textContent =
     `${era ? era.name + " · " : ""}Trending: ${s.trend} · Overhead ${money(G.upkeep(s))}/week`;
@@ -814,18 +770,12 @@ function render() {
     ? "Run over"
     : G.productionBlock(s)
       ? "Decision waiting"
-      : !s.company && state.tours.some((t) => t.status === "active")
-        ? "Next activity ›"
-        : "Next week ›";
-  $("goal").textContent = s.finished
-    ? s.outcome
-    : s.company
-      ? ceoGoalLine(s)
-      : G.campaignGoalText(s) + " " + rankLine();
+      : "Next week ›";
+  $("goal").textContent = s.finished ? s.outcome : ceoGoalLine(s);
   // The campaign system shows the run's final review as a card, so no separate outcome card.
   paintHTML("outcome", "");
   // In a CEO run the outcome of the last choice is revealed before anything else (src/ui/fortune.js).
-  const reveal = s.company ? outcomeReveal() : "";
+  const reveal = outcomeReveal();
   paintHTML(
     "event",
     reveal

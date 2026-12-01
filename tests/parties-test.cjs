@@ -9,8 +9,8 @@ function test(name, fn) {
 }
 const { PARTY } = G;
 const roundTrip = (s) => JSON.parse(JSON.stringify(s));
-function ready(seed = 21, ceo = true) {
-  const s = G.create(seed, { ceo });
+function ready(seed = 21) {
+  const s = G.create(seed, { ceo: true });
   s.cash = 1e6;
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
@@ -39,10 +39,7 @@ function weeksOut(s, p) {
   while (s.event) G.choose(s, s.event.options.length - 1);
 }
 
-test("a party needs a finished album and is CEO only", () => {
-  const { s, p } = ready(21, false);
-  assert.equal(G.partyQuote(s, p.id).available, false);
-  assert.throws(() => G.holdParty(s, p.id), /CEO run/);
+test("a party needs a finished album", () => {
   const c = ready(21).s;
   const q = G.partyQuote(c, c.albums.at(-1).id);
   assert.equal(q.available, true);

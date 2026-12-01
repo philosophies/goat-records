@@ -31,13 +31,6 @@ test("a label with no artists can sign one up-and-comer whatever its reputation"
   assert.equal(s.artists.length, 0);
   G.sign(s, s.candidates[0].id);
   assert.equal(s.artists.length, 1);
-  // Classic runs keep the old rule.
-  const c = G.create(65, { ceo: false });
-  Object.assign(c, { cash: 1e6, reputation: 5 });
-  assert.throws(
-    () => G.sign(c, c.candidates[0].id),
-    /^Error: This artist needs label reputation of at least 30\.$/,
-  );
 });
 
 /** A phase-2 label with a board on low freedom and its budget spent. */

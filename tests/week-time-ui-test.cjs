@@ -98,21 +98,6 @@ function touring(seed) {
   G.advanceTourDay(s);
   assert.equal(s.week, week + 2);
   assert.equal(t.weeksPlayed, 2);
-  // A classic run keeps its old calendar: a tour still plays a day at a time.
-  const c = G.create(77, { ceo: false });
-  c.cash = 1e6;
-  G.sign(c, c.candidates[0].id, 3);
-  Object.assign(c.artists[0], { energy: 100, fame: 40, fans: 60 });
-  c.albums.push({
-    ...s.albums.find((p) => p.id === 700),
-    tourLaunched: false,
-    artist: c.artists[0].id,
-    artistName: c.artists[0].name,
-  });
-  G.startTour(c, { albumId: 700, scale: "regional", mode: "solo" });
-  assert.throws(() => G.advance(c), /one day at a time/);
-  G.advanceTourDay(c);
-  assert.equal(c.tours[0].day, 1);
 }
 
 // Page: the clock runs a tour week at the pace of any week, and the top bar names no day.

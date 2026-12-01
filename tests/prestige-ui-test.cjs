@@ -28,7 +28,7 @@ assert.match(legacyUi, /Prestige bonuses, bought with a finished run's score, ar
 assert.match(campaignUi, /prestige point, spent here on a head start for the next run/);
 assert.match(campaignUi, /Hall of fame perks are separate: achievements open them/);
 
-// The functions, run in a small sandbox with a CEO state and a classic state.
+// The functions, run in a small sandbox with a CEO state.
 function words(company) {
   const ctx = vm.createContext({ state: company ? { company: {} } : {} });
   vm.runInContext(
@@ -38,7 +38,6 @@ function words(company) {
   return [vm.runInContext("pointsWord()", ctx), vm.runInContext("bonusesWord()", ctx)];
 }
 assert.deepEqual(words(true), ["prestige points", "prestige bonuses"]);
-assert.deepEqual(words(false), ["legacy points", "legacy bonuses"]);
 
 // The engine's refusals use the same words.
 const ceo = G.create(7, { ceo: true });

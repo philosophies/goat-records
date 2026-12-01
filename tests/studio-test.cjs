@@ -87,24 +87,4 @@ test("albums already in production are kept when a save is over the limit", () =
   );
 });
 
-test("classic labels have no studio limit", () => {
-  const s = G.create(73, { ceo: false });
-  assert.equal(s.company, undefined);
-  Object.assign(s, { cash: 1e6, reputation: 80 });
-  G.sign(s, s.candidates[0].id);
-  G.sign(s, s.candidates[0].id);
-  s.booths.push({ id: 1, hits: 0, prestige: 0 });
-  s.artists.forEach((a, i) => {
-    Object.assign(a, { energy: 100, inspiration: 90 });
-    G.record(s, {
-      artistId: a.id,
-      boothId: s.booths[i].id,
-      genre: a.genre,
-      audience: a.audience,
-      budget: 4000,
-    });
-  });
-  assert.equal(s.albums.filter((p) => !p.released).length, 2, "two at once, over a phase-1 CEO limit of 1");
-});
-
 console.log(`\n${count} studio tests passed.`);

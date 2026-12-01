@@ -26,15 +26,12 @@ function hire(s, id) {
   return G.hireHead(s, id, pool[0].id);
 }
 
-test("CEO runs start with every department empty; classic runs have none", () => {
+test("CEO runs start with every department empty", () => {
   const s = ceo();
   assert.deepEqual(Object.keys(s.company.departments).sort(), DEPARTMENTS.map((d) => d.id).sort());
   for (const d of Object.values(s.company.departments))
     assert.deepEqual(d, { head: null, staff: 0, pool: [] });
   assert.equal(G.departmentPay(s), 0);
-  const classic = G.create(31, { ceo: false });
-  assert.equal(classic.company, undefined);
-  assert.throws(() => G.recruitExecs(classic, "ar"), /CEO run/);
 });
 
 test("A recruitment drive costs money and finds candidates within the phase's reach", () => {
@@ -160,56 +157,6 @@ test("A CEO save from before departments gains them on load", () => {
   assert.equal(old.company.nextExecId, 1);
 });
 
-// A classic run with all six roles, recorded and released over three seeds. The hash was taken
-// from 1.1 code before role effects went through roleSkill; it must not change.
-function classicFingerprint(seed) {
-  const s = G.migrate(G.create(seed, { ceo: false }));
-  s.cash = 500000;
-  for (const r of ["Producer", "A&R", "Marketing", "Public Relations", "VP", "Artist Development"])
-    G.hire(s, r);
-  G.sign(s, s.candidates[0].id);
-  G.record(s, { artistId: s.artists[0].id, boothId: 0, genre: "Pop", audience: "Adult" });
-  const p = s.albums[0],
-    previews = [];
-  for (let guard = 0; guard < 120 && !p.released; guard++) {
-    while (s.event) G.choose(s, 2);
-    const d = p.production;
-    if (p.launchReview) p.launchReview = false;
-    else if (d.releaseReady) {
-      G.releaseAlbum(s, p.id, p.title);
-      p.launchReview = false;
-    } else if (!d.cooldown) {
-      if (!d.review) {
-        previews.push(G.stagePreview(s, p, guard % 3).parts.map((x) => x.value));
-        G.decideStage(s, p.id, guard % 3);
-      }
-      G.continueProduction(s, p.id);
-    }
-    if (!p.released) G.advance(s);
-  }
-  for (let i = 0; i < 20; i++) {
-    while (s.event) G.choose(s, s.event.options.length - 1);
-    G.advance(s);
-  }
-  return JSON.stringify({
-    results: p.production.results,
-    quality: p.quality,
-    previews,
-    upkeep: G.upkeep(s),
-    cash: s.cash,
-    prospects: JSON.stringify(s.candidates.map((c) => [c.fee, c.wage])),
-    fin: s.financeHistory.slice(-5),
-  });
-}
-
-test("Classic runs keep 1.1's stage scores, costs and sales with every role hired", () => {
-  const hash = require("node:crypto")
-    .createHash("sha256")
-    .update([3, 41, 77].map(classicFingerprint).join("|"))
-    .digest("hex");
-  assert.equal(hash, "4aae5a51678b23244fcdad1fba87e0191946cf781836e31cfc8712e961372640");
-});
-
 test("Each 1.x role is carried by one department head", () => {
   assert.deepEqual(G.ROLE_DEPARTMENT, {
     Producer: "ar",
@@ -270,7 +217,6 @@ test("Team slots open by phase", () => {
     ids(ceo(31, 4)),
     TEAM_ROLES.map((r) => r.id),
   );
-  assert.deepEqual(G.teamSlots(G.create(31, { ceo: false })), [], "classic runs have no team slots");
   const s = ceo(31, 1);
   assert.throws(() => G.recruitTeam(s, "publicist"), /phase 3/);
   assert.throws(() => G.recruitTeam(s, "drummer"), /Unknown team role/);
@@ -627,11 +573,6 @@ test("Every artist gets fixed traits and one main want", () => {
     wants.add(G.artistMood(x, x.artists[0]).want);
   }
   assert.deepEqual([...wants].sort(), Object.keys(WANTS).sort(), "all four wants occur");
-  assert.equal(
-    G.create(31, { ceo: false }).artists.every((x) => !x.persona),
-    true,
-    "classic artists have no persona",
-  );
 });
 
 test("Money: a bonus meets the want for a while; without one morale falls", () => {

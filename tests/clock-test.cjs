@@ -1,9 +1,10 @@
 // Clock decisions: when time runs, when it holds, and what the top bar says.
+const quiet = require("./quiet-label.cjs");
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js"),
   { clockState, clockReasons, clockLabel, CLOCK_TICK_MS } = require("../src/ui/clock.js");
 
-const fresh = G.create(11, { ceo: false });
+const fresh = quiet(11);
 let c = clockState(fresh, { speed: 0 });
 assert.deepEqual([c.run, c.reason, c.held], [false, "paused", false], "a new label is paused");
 assert.equal(clockLabel(c, true), "Paused · press 1× to start the clock");
@@ -27,7 +28,7 @@ const waiting = (patch, ui = { speed: 1 }) => clockState({ ...fresh, ...patch },
 c = waiting({ event: { type: "artist", title: "x" } });
 assert.deepEqual([c.run, c.reason, c.held], [false, "industry event", true]);
 assert.equal(clockLabel(c), "Paused · industry event");
-assert.equal(waiting({ event: { type: "tourDay" } }).reason, "tour decision");
+assert.equal(waiting({ event: { type: "tour" } }).reason, "tour decision");
 assert.equal(waiting({ event: { type: "awards" } }).reason, "awards night");
 assert.equal(waiting({ finished: true }).reason, "run complete");
 assert.equal(waiting({ notifications: [{ id: 1 }] }).reason, "chart milestone");
@@ -59,7 +60,7 @@ c = waiting({ event: { type: "artist" } }, { speed: 0 });
 assert.deepEqual([c.run, c.held], [false, false], "a player pause is never resumed automatically");
 
 // Across a real album, the clock holds exactly when the engine blocks advancing.
-const s = G.create(5, { ceo: false });
+const s = quiet(5);
 s.cash = 100000;
 G.sign(s, s.candidates[0].id);
 const a = s.artists[0];
@@ -71,6 +72,8 @@ let checks = 0;
 for (let i = 0; i < 40 && !p.released; i++) {
   assert.ok(productionHeld(), "clock and engine agree before a step");
   checks++;
+  // Notices (a first achievement, say) hold the clock on their own; this loop is about the studio.
+  for (const n of [...s.notifications]) G.acknowledgeMilestone(s, n.id);
   if (s.event) {
     assert.equal(clockState(s, { speed: 1 }).run, false);
     G.choose(s, 2);
