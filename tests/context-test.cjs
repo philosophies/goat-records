@@ -128,15 +128,19 @@ function play(seed, weeks) {
 
 test("every card, notice and news line in CEO runs fits its moment", () => {
   const kinds = new Set();
-  let cards = 0;
+  let cards = 0,
+    team = 0;
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const r = play(seed, 160);
     cards += r.cards;
     r.kinds.forEach((k) => kinds.add(k));
+    team += r.s.news.filter((n) => /The team handled .*(Campaign quarter|spotlight)/.test(n)).length;
   }
   assert.ok(cards > 40, `${cards} cards seen`);
-  for (const k of ["story", "album", "companyEvent"])
-    assert.ok(kinds.has(k), `saw ${k} cards (${[...kinds]})`);
+  for (const k of ["story", "companyEvent"]) assert.ok(kinds.has(k), `saw ${k} cards (${[...kinds]})`);
+  // Album check-ins are the team's (T89): they never reach the player, and the news says what it chose.
+  assert.ok(!kinds.has("album"), "no album check-in stops the clock");
+  assert.ok(team > 0, "the team's album calls are in the news");
 });
 
 test("the documented list names every kind of card the game can show", () => {

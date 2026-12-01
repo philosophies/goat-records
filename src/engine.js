@@ -856,9 +856,11 @@
           key === "fans" ? 1000 : 100,
         );
   }
-  function choose(s, index) {
-    if (s.finished || !s.event) throw Error("No active event.");
-    const e = s.event;
+  /**
+   * Applies option `index` of card `e`: cost, effects and, in CEO runs, the drawn outcome. Returns
+   * { o, luck, before }, or null when an over-budget cost opened a board approval first.
+   */
+  function resolveChoice(s, e, index, quiet = false) {
     let o = e.options[index];
     if (!o) throw Error("Invalid choice.");
     if (!eventOptionAvailable(s, o, e))
@@ -879,7 +881,7 @@
         // An over-budget choice opens an approval request. Return to the original decision afterward.
         if (s.event?.type !== "approval") throw error;
         s.eventQueue.unshift(e);
-        return;
+        return null;
       }
     } else {
       if (o.cost)
@@ -889,7 +891,7 @@
           // An over-budget payment opens a board approval. Keep this decision for afterwards.
           if (s.event?.type !== "approval") throw error;
           s.eventQueue.unshift(e);
-          return;
+          return null;
         }
       const a = s.artists.find((a) => a.id === e.artist);
       apply(s, a, o, true);
@@ -904,8 +906,16 @@
         if (o.mult) p.boosts.push({ start: s.week + 1, until: s.week + (o.boostWeeks || 3), mult: o.mult });
       }
       if (o.delay) s.effects.push({ ...o.delay, week: s.week + o.delay.after, artist: e.artist });
-      log(s, `${e.title}: ${o.label}.${luck ? ` ${luck.name}.` : ""}`);
+      if (!quiet) log(s, `${e.title}: ${o.label}.${luck ? ` ${luck.name}.` : ""}`);
     }
+    return { o, luck, before };
+  }
+  function choose(s, index) {
+    if (s.finished || !s.event) throw Error("No active event.");
+    const e = s.event;
+    const done = resolveChoice(s, e, index);
+    if (!done) return;
+    const { o, luck, before } = done;
     if (luck && s.event === e) {
       s.company.lastOutcome = {
         week: s.week,
@@ -3938,6 +3948,35 @@
   const api = {
     makeProspect: (s, index) => prospect(s, index),
     /** Settles a queued company event with one of its options, as the player choosing it would. */
+    /**
+     * The team settles a queued card (T89): tries each option index in order until one can be paid
+     * without a board approval, applies it with its drawn outcome and removes the card from the queue.
+     * Returns { o, luck } or null when none could be taken; the card then stays for the player.
+     */
+    /** An album check-in card for album `p` at its 3/6/9/12-week checkpoint or "calendar". */
+    albumEvent: (s, p, checkpoint) => albumEvent(s, p, checkpoint),
+    settleByTeam: (s, e, order) => {
+      const keep = s.event,
+        queue = s.eventQueue.filter((x) => x !== e);
+      for (const index of order) {
+        const o = e.options[index];
+        if (!o || !eventOptionAvailable(s, o, e)) continue;
+        s.eventQueue = queue.slice();
+        let done = null;
+        try {
+          done = resolveChoice(s, e, index, true);
+        } catch {
+          done = null;
+        }
+        if (s.event !== keep) s.event = keep; // an approval opened: the team does not ask the board
+        if (done) {
+          s.eventQueue = queue;
+          return { o: done.o, luck: done.luck };
+        }
+      }
+      s.eventQueue = [...queue, e];
+      return null;
+    },
     settleCompanyEvent: (s, e, o) => {
       E.resolve(s, e, o);
       log(s, `${e.title}: ${o.label}.`);

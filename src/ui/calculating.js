@@ -1,10 +1,10 @@
-// Calculating (T83): in a CEO run, after each album decision (a stage choice or a reshuffle) the result
-// is worked out on screen for five seconds before it shows: the parts of the score come in one by one
-// while the number rolls. The clock holds meanwhile. "Skip" shows the result at once.
+// Calculating (T83, shortened in T89): in a CEO run, after an album's final stage choice or a reshuffle
+// the result is worked out on screen for a second and a half before it shows: the parts of the score
+// come in one by one while the number rolls. The clock holds meanwhile. "Skip" shows the result at once.
 "use strict";
 
 const GoatCalc = {
-  ms: 5000,
+  ms: 1500,
   run: null, // { id, until }
   timer: 0,
   ticker: 0,

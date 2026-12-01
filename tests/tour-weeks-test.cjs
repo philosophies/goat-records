@@ -89,9 +89,13 @@ test("decision cards come on the scale's cadence, worded in weeks", () => {
   G.advance(s);
   assert.ok(!s.event, "no card after the first week");
   G.advance(s);
-  assert.equal(s.event?.type, "tour");
-  assert.match(s.event.title, /^Tour week 2 of 4 · /);
-  for (const o of s.event.options) assert.doesNotMatch(o.hint, /\bdays?\b/i);
+  // A routine week's card is the team's (T89): settled at once and reported in the news.
+  assert.ok(!s.event, "the team settles a routine tour week");
+  assert.match(s.news[0], /^W\d+: The team handled a routine call: Tour week 2 of 4 · .+: .+\.$/);
+  const card = G.tourWeekEvent(s, t);
+  assert.match(card.title, /^Tour week \d+ of \d+ · /);
+  for (const o of card.options) assert.doesNotMatch(o.hint, /\bdays?\b/i);
+  assert.ok(TW.events.find((e) => e.id === card.eventId).team >= 0, "every routine card has the team's pick");
   assert.equal(t.nextDecision, s.week + 2);
   // Every card in the table is about weeks.
   for (const e of TW.events)
@@ -170,7 +174,9 @@ test("a ticket boost lifts the next show week and then runs out", () => {
   for (const x of [a, b]) G.advance(x.s);
   b.t.effects.push({ until: b.t.showWeeks + 1, mult: 1.5 });
   for (const x of [a, b]) G.advance(x.s);
-  assert.ok(b.t.history.at(-1).revenue > a.t.history.at(-1).revenue * 1.3, "boosted week");
+  // The week's own row: the team's routine call can add a money row after it (T89).
+  const week = (t) => t.history.filter((h) => !h.event).at(-1);
+  assert.ok(week(b.t).revenue > week(a.t).revenue * 1.3, "boosted week");
   for (const x of [a, b]) {
     clear(x.s);
     G.advance(x.s);

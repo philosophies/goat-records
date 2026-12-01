@@ -49,6 +49,7 @@
     events: [
       {
         id: "second-night",
+        team: 0,
         title: "A sold-out city wants another week",
         body: "Every date in the region has sold out and promoters are asking for more.",
         options: [
@@ -59,6 +60,7 @@
       },
       {
         id: "sound-trouble",
+        team: 0,
         title: "The sound keeps failing",
         body: "The rented sound rig has failed twice this week and the crowds noticed.",
         options: [
@@ -75,6 +77,7 @@
       },
       {
         id: "radio-week",
+        team: 0,
         title: "Local radio wants a week of interviews",
         body: "Stations along the route want the artist in every morning before the shows.",
         options: [
@@ -93,6 +96,7 @@
       },
       {
         id: "merch-rush",
+        team: 0,
         title: "The merch has sold out",
         body: "Shirts and posters were gone by the third night. Fans are asking where to buy them.",
         options: [
@@ -103,6 +107,7 @@
       },
       {
         id: "worn-crew",
+        team: 1,
         title: "The crew is worn out",
         body: "Load-outs are running late and the crew has stopped laughing at the bus jokes.",
         options: [
@@ -113,6 +118,7 @@
       },
       {
         id: "festival-slot",
+        team: 0,
         title: "A festival slot opens up",
         body: "A festival on the route has lost an act and wants yours this weekend.",
         options: [
@@ -131,6 +137,7 @@
       },
       {
         id: "bad-review",
+        team: 0,
         title: "A harsh review in the city paper",
         body: "The biggest paper on the route called the show tired and overlong.",
         options: [
@@ -148,6 +155,7 @@
       },
       {
         id: "bus-breakdown",
+        team: 0,
         title: "The tour bus breaks down",
         body: "The bus is stuck between cities with a cracked engine block.",
         options: [

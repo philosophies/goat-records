@@ -33,7 +33,17 @@ function delegationPanel() {
         )
         .join("")}</ul>`
     : '<div class="empty">Nothing delegated in the last four weeks.</div>';
-  return `<p class="place-intro">Delegation handles chores, never stories, superstars or the board.</p>${row(
+  const R = G.ROUTINE,
+    current = G.albumPolicy(state),
+    campaign = `<article class="card delegate"><span class="tag">ALWAYS ON</span><h3>Album campaigns</h3><p class="muted">The team answers each released album's check-ins and routine tour weeks for you, and the news says what it chose. Pick how it spends on album campaigns.</p><div class="policy-row">${Object.keys(
+      R.albumPolicies,
+    )
+      .map(
+        (id) =>
+          `<button data-action="albumPolicy" data-policy="${id}" aria-pressed="${current === id}" ${disable(locked)}>${esc(POLICY_TEXT[id][0])}<small>${esc(POLICY_TEXT[id][1])}</small></button>`,
+      )
+      .join("")}</div></article>`;
+  return `<p class="place-intro">Your team runs the routine work. Delegation takes on more as the company grows, never stories, superstars or the board.</p>${campaign}${row(
     "renew",
     "Contract renewals",
     `<p class="muted">Renew a finished contract for ${X.renew.term} albums when the artist's average album quality and new wage meet your limits.</p><div class="row">${toggle("renew")}${number("renew", "minQuality", "Lowest average quality", 1)}${number("renew", "maxWage", "Highest weekly wage", 50, wage)}${wageNote}</div>`,
@@ -51,6 +61,11 @@ function delegationPanel() {
     `<p class="muted">Settles company events within a cash limit. Board matters and superstar events always come to you.</p><div class="row">${toggle("coo")}${number("coo", "limit", "Cash limit", 500)}</div>`,
   )}<h4>Last four weeks</h4>${month}`;
 }
+const POLICY_TEXT = {
+  spend: ["Spend", "Pay for every campaign the cash and the board's budget allow"],
+  balanced: ["Balanced", "Pay for campaigns while 8 weeks of overhead stay in the bank"],
+  thrifty: ["Thrifty", "Always take the free option"],
+};
 const LOCKED_TEXT = {
   renew: "Renew contracts by rule.",
   tours: "Let the head of Live book tours within a budget.",
@@ -65,6 +80,7 @@ GoatUI.click.push((b) => {
     act(() => G.setDelegation(state, d.key, { on: !state.company.delegation[d.key].on }));
   else if (d.action === "delegatePolicy")
     act(() => G.setDelegation(state, "autopilot", { policy: d.policy || null }));
+  else if (d.action === "albumPolicy") act(() => G.setAlbumPolicy(state, d.policy));
   else if (d.action === "delegateUndo") act(() => G.undoDelegated(state, d.id));
   else if (d.action === "delegateWageAuto") act(() => G.setDelegation(state, "renew", { maxWage: null }));
   else return false;

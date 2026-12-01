@@ -4,7 +4,7 @@ Every moment that asks the player for something, or tells them something they di
 
 ## Decision cards
 
-A decision card stops the clock until it is answered. One shows at a time; the rest wait in the queue.
+A decision card stops the clock until it is answered. One shows at a time; the rest wait in the queue. The team settles album checkpoints, spotlights and routine tour weeks itself and reports each in the label news (the campaign policy is in the office's Team section); they reach the player only when no option can be taken.
 
 | Card                                                       | Type           | When it can appear                                                                                                                                                   | It needs                                                                                               | Tests                                                 |
 | ---------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
@@ -42,7 +42,7 @@ These cover the screen and wait for a button, without blocking the week.
 
 ## Notices
 
-Notices sit in the side ticker and the phone's inbox.
+Notices sit in the side ticker and the phone's inbox. In a CEO run only a phase, a tier change, a walkout or departure, a cash warning, a listing, a new era, a board vote, an achievement and a Vault offer stop the clock; the others become headlines in the label news at the week's settlement.
 
 | Notice                  | When                                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |

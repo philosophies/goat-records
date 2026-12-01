@@ -109,14 +109,27 @@ function eventChoice(s, name) {
 }
 
 const storyExits = new WeakMap();
+// Cards that stopped the clock in each run, and notices that did (design/spine.md: about one a week).
+const stops = new WeakMap();
 function clearDecisions(s, name) {
   for (let count = 0; s.event && !s.finished; count++) {
+    if (count === 0 || s.event !== stops.get(s)?.last) {
+      const t = stops.get(s) || { cards: 0, notices: 0, last: null };
+      t.cards++;
+      t.last = s.event;
+      stops.set(s, t);
+    }
     assert.ok(count < 30, "Decision queue did not clear");
     action(() => G.choose(s, eventChoice(s, name)));
   }
   G.acknowledgeRankUp(s);
   // Artists who left the label after a story, counted before their notices are cleared.
   storyExits.set(s, (storyExits.get(s) || 0) + s.notifications.filter((n) => n.kind === "departure").length);
+  {
+    const t = stops.get(s) || { cards: 0, notices: 0, last: null };
+    t.notices += s.notifications.filter((n) => G.ROUTINE.stopKinds.includes(n.kind)).length;
+    stops.set(s, t);
+  }
   for (const n of [...s.notifications]) G.acknowledgeMilestone(s, n.id);
   G.acknowledgeCampaignReview(s);
   G.ackReview(s);
@@ -525,6 +538,8 @@ function run(seed, label, policy) {
       ),
     ),
     musicShare: income.map((b) => Math.round((100 * b.music) / Math.max(1, b.total))),
+    cardsPerWeek: Math.round((100 * (stops.get(s)?.cards || 0)) / Math.max(1, s.week)) / 100,
+    noticesPerWeek: Math.round((100 * (stops.get(s)?.notices || 0)) / Math.max(1, s.week)) / 100,
     lostToRivals: (s.company.rivals || []).reduce((n, r) => n + r.roster.filter((x) => x.from).length, 0),
     lostToStories: storyExits.get(s) || 0,
     tours: s.tours.length,
@@ -585,12 +600,22 @@ for (const [name, policy] of Object.entries(policies)) {
     `  late cash: median $${median(runs.map((r) => r.cash)).toLocaleString("en-US")} at the end; platform stakes ${runs.map((r) => r.platformShare + "%").join(", ")} (median $${median(runs.map((r) => r.platformPaid)).toLocaleString("en-US")} invested)`,
   );
   const blocks = (k) => [0, 1, 2, 3].map((b) => median(full.map((r) => r[k][b])) + "%").join(" / ");
+  const perWeek = (k) => Math.round(100 * (runs.reduce((n, r) => n + r[k], 0) / runs.length)) / 100;
+  console.log(
+    `  stops a week: ${perWeek("cardsPerWeek")} cards and ${perWeek("noticesPerWeek")} notices on average`,
+  );
+  report.policies[name].cardsPerWeek = perWeek("cardsPerWeek");
   if (full.length)
     console.log(
       `  income by five-year block (20-year runs): new music ${blocks("musicShare")}, Vault ${blocks("vaultShare")}`,
     );
   if (quick) console.log(runs);
 }
+// The interruption budget (design/spine.md): a careful run stops for about one card a week.
+assert.ok(
+  report.policies.careful.cardsPerWeek <= 1.2,
+  `careful runs stop ${report.policies.careful.cardsPerWeek} times a week`,
+);
 // Play checks (T87): numbers stay numbers, no album sticks, cards clear, no day counts in CEO text.
 assert.deepEqual(problems.slice(0, 10), [], `${problems.length} play problems in the bot runs`);
 {

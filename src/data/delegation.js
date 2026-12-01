@@ -36,7 +36,35 @@
     keep: 60,
   };
 
-  const data = { DELEGATION };
+  // The team's standing policy (T89, design/spine.md): routine cards are settled by the team instead
+  // of stopping the clock. Album check-ins follow the label's campaign policy: the card's first option
+  // is the paid campaign and its last the free one (the middle ones trade reputation for sales and are
+  // left to the player). Balanced pays only while the cash after it covers `reserveWeeks` of overhead;
+  // a choice over the cash or the board's budget falls back to the free one. Routine tour weeks take
+  // each card's `team` option. Notices that need no answer become headlines in the label news; the
+  // kinds below still stop the clock.
+  const ROUTINE = {
+    albumPolicies: {
+      spend: { order: [0, 2] },
+      balanced: { order: [0, 2], reserveWeeks: 8 },
+      thrifty: { order: [2] },
+    },
+    albumPolicy: "balanced",
+    stopKinds: [
+      "phase",
+      "departure",
+      "walkout",
+      "debt",
+      "ipo",
+      "era",
+      "vote",
+      "achievement",
+      "offer",
+      "tier",
+    ],
+  };
+
+  const data = { DELEGATION, ROUTINE };
   root.GoatData = Object.assign(root.GoatData || {}, data);
   if (typeof module !== "undefined" && module.exports) module.exports = data;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -36,14 +36,21 @@ function clockReasons(state, ui = {}) {
       else if (d.cooldown === 0) out.push("album decision ready");
     }
   }
-  if (state.notifications?.length) {
-    const kind = state.notifications[0].kind;
+  if (stoppingNotices(state).length) {
+    const kind = stoppingNotices(state)[0].kind;
     out.push(kind === "debt" ? "cash warning" : kind === "tour" ? "tour milestone" : "chart milestone");
   }
   if ((state.rankUps || []).some((r) => !r.seen)) out.push("rank up");
   if (ui.productionBlock && !out.length) out.push("album decision ready");
   for (const r of ui.blockers || []) if (r) out.push(r);
   return [...new Set(out)];
+}
+
+/** Notices that stop the clock. In CEO runs those that need no answer become news headlines (T89). */
+function stoppingNotices(s) {
+  const list = s.notifications || [],
+    stop = s.company && typeof G !== "undefined" && G.ROUTINE?.stopKinds;
+  return stop ? list.filter((n) => stop.includes(n.kind)) : list;
 }
 
 /**

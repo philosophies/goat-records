@@ -734,7 +734,7 @@ Do: The v1.1.0 game files live unchanged in `classic/`. A save without `s.compan
 Done when: the classic fingerprint matches on the frozen copy, old saves open in it, all suites pass and the engine is much smaller.
 Note: the frozen build, the hand-off and its checks are done. Removing the classic paths from the engine and interface comes after T89–T91, which change more for players; the play checks already catch day counts in CEO text meanwhile.
 
-### [ ] T89 · About one stop a week
+### [x] T89 · About one stop a week
 
 Files: `src/engine.js`, `src/systems/*.js`, `src/ui/clock.js`, `src/ui/calculating.js`, `src/app.js`, tests
 Do: Routine album check-ins are handled by the team and reported in a weekly summary line; notices go to the phone feed without stopping the clock unless they need a decision; the calculating card runs about 1.5 seconds and only for big decisions.
