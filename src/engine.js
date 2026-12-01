@@ -765,15 +765,19 @@
   }
   /**
    * Applies option `index` of card `e`: cost, effects and, in CEO runs, the drawn outcome. Returns
-   * { o, luck, before }, or null when an over-budget cost opened a board approval first.
+   * { o, luck, before }. A payment the board refuses throws, and the card stays.
    */
   function resolveChoice(s, e, index, quiet = false) {
     let o = e.options[index];
     if (!o) throw Error("Invalid choice.");
-    if (!eventOptionAvailable(s, o, e))
+    if (!eventOptionAvailable(s, o, e)) {
+      const cost = e.type === "companyEvent" ? E?.optionCost(e, o) : o.cost;
+      if (cost && s.cash >= cost && api.boardRefuses?.(s, cost))
+        throw Error(`The board will not approve this $${cost.toLocaleString("en-US")} payment now.`);
       throw Error(
         o.extension ? "Not enough cash or the 18-week extension limit was reached." : "Not enough cash.",
       );
+    }
     // CEO runs: the outcome is drawn now, and the option's effects scaled to it (src/systems/fortune.js).
     const luck = s.company ? api.drawFortune?.(s, e, index) : null;
     if (luck) {
@@ -781,25 +785,9 @@
       e.fortune = { risk: luck.risk, tier: luck.tier, gain: luck.gain, loss: luck.loss };
     }
     const before = luck ? api.fortuneSnapshot(s, e) : null;
-    if (e.type === "companyEvent") {
-      try {
-        E.resolve(s, e, o, { silent: !quiet });
-      } catch (error) {
-        // An over-budget choice opens an approval request. Return to the original decision afterward.
-        if (s.event?.type !== "approval") throw error;
-        s.eventQueue.unshift(e);
-        return null;
-      }
-    } else {
-      if (o.cost)
-        try {
-          pay(s, o.cost);
-        } catch (error) {
-          // An over-budget payment opens a board approval. Keep this decision for afterwards.
-          if (s.event?.type !== "approval") throw error;
-          s.eventQueue.unshift(e);
-          return null;
-        }
+    if (e.type === "companyEvent") E.resolve(s, e, o, { silent: !quiet });
+    else {
+      if (o.cost) pay(s, o.cost);
       const a = s.artists.find((a) => a.id === e.artist);
       apply(s, a, o, true);
       if (s.company) hooks.each("eventChoice", s, e, o);
@@ -1612,7 +1600,11 @@
   function eventOptionAvailable(s, o, e = s.event) {
     if (e?.type === "companyEvent") return E.available(s, o, e);
     const p = e?.album ? s.albums.find((p) => p.id === e.album) : null;
-    return (!o.cost || s.cash >= o.cost) && (!o.extension || (p && p.salesWeeks < 18));
+    return (
+      (!o.cost || s.cash >= o.cost) &&
+      !(o.cost && api.boardRefuses?.(s, o.cost)) &&
+      (!o.extension || (p && p.salesWeeks < 18))
+    );
   }
   function acknowledgeMilestone(s, id) {
     s.notifications = s.notifications.filter((n) => n.id !== Number(id));
@@ -2988,7 +2980,7 @@
         } catch {
           done = null;
         }
-        if (s.event !== keep) s.event = keep; // an approval opened: the team does not ask the board
+        if (s.event !== keep) s.event = keep;
         if (done) {
           s.eventQueue = queue;
           return { o: done.o, luck: done.luck };
@@ -3090,6 +3082,7 @@
     renew,
     trainingInfo,
     eventOptionAvailable,
+    companyEventCost: (e, o) => E?.optionCost(e, o) || 0,
     acknowledgeMilestone,
     validManagementSave,
     GENRES,

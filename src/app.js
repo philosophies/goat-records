@@ -333,7 +333,9 @@ function eventOptions(s) {
   return e.options
     .map((o, i) => {
       const risk = risks[i],
-        notes = `${o.extension && s.albums.find((p) => p.id === e.album)?.salesWeeks >= 18 ? " Extension cap reached." : ""}${s.staff.includes("Public Relations") && o.trust < 0 && !(risk && hidden) ? " PR staff reduces the immediate trust loss." : ""}`;
+        cost = e.type === "companyEvent" ? G.companyEventCost(e, o) : o.cost,
+        refused = cost && G.boardRefuses?.(s, cost) ? " The board will not approve this payment now." : "",
+        notes = `${refused}${o.extension && s.albums.find((p) => p.id === e.album)?.salesWeeks >= 18 ? " Extension cap reached." : ""}${s.staff.includes("Public Relations") && o.trust < 0 && !(risk && hidden) ? " PR staff reduces the immediate trust loss." : ""}`;
       const text =
         risk && hidden
           ? `${o.cost ? `Costs ${money(o.cost)}. ` : ""}What it does shows once you choose.`

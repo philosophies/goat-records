@@ -509,26 +509,28 @@
     function approved(s, kind, key) {
       return (board(s)?.approvals || []).some((x) => x.kind === kind && x.key === key && x.week === s.week);
     }
-    /** Throws after putting an approval request in the Inbox, unless the board approved it this week. */
+    /**
+     * The board's say on a request (T99). Its answer depends only on confidence, so no card is
+     * needed: at APPROVAL.grant or more it approves at once and the news says so; below that it
+     * refuses and the error says why. An approval lasts for the rest of the week.
+     */
     function requireApproval(s, kind, key, text) {
       if (approved(s, kind, key)) return;
-      const c = board(s).confidence ?? confidence(s);
-      s.event = {
-        id: s.nextId++,
-        type: "approval",
-        title: "The board must approve this",
-        body: `${text} Board confidence is ${c}; the board says yes at ${APPROVAL.grant} or more.`,
-        approval: { kind, key },
-        options: [
-          {
-            label: "Make the case",
-            hint: `Approved at ${APPROVAL.grant}+ confidence (now ${c}).`,
-            approve: true,
-          },
-          { label: "Drop it", hint: "Nothing happens." },
-        ],
-      };
-      throw Error(`Board approval needed: ${text} The request is in your Inbox.`);
+      const b = board(s),
+        c = b.confidence ?? confidence(s);
+      if (c < APPROVAL.grant)
+        throw Error(
+          `The board will not approve this. ${text} Board confidence is ${c}; it says yes at ${APPROVAL.grant}.`,
+        );
+      b.approvals = [...(b.approvals || []).filter((x) => x.week === s.week), { kind, key, week: s.week }];
+      log(s, `The board approved it (confidence ${c}). ${text}`);
+    }
+    /** Whether the board would refuse a payment of n now (T99). */
+    function boardRefuses(s, n, kind) {
+      const b = board(s);
+      if (!n || !b?.budget || freedomOf(s) === "high" || withinFloor(s, n, kind)) return false;
+      if ((b.spent || 0) + n <= b.budget || approved(s, "overBudget", String(n))) return false;
+      return (b.confidence ?? confidence(s)) < APPROVAL.grant;
     }
     function freedomOf(s) {
       return board(s)?.freedom || "high";
@@ -832,6 +834,7 @@
       approvePlan,
       eventChoice,
       api: {
+        boardRefuses,
         ALBUM_FLOOR,
         albumFloor,
         negotiateFloor,

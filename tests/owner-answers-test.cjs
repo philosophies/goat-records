@@ -51,6 +51,7 @@ const album = (s, a, budget = 4000) =>
 
 test("the album floor lets album budgets through a refusing board without counting them", () => {
   const { s, a, b } = boarded();
+  b.confidence = G.APPROVAL.grant - 10;
   const f = G.albumFloor(s);
   assert.equal(f.amount, G.ALBUM_FLOOR.byPhase[1]);
   assert.equal(f.left, f.amount);
@@ -60,15 +61,15 @@ test("the album floor lets album budgets through a refusing board without counti
   assert.equal(b.spent, spent, "not counted against the budget");
   assert.equal(G.albumFloor(s).used, 4000);
   // Other payments past the budget still need the board.
-  assert.throws(() => G.recruitExecs(s, "ar"), /Board approval needed/);
-  s.event = null;
+  assert.throws(() => G.recruitExecs(s, "ar"), /will not approve/);
+  assert.equal(s.event, null, "a refusal needs no card");
   // Once the floor is used up, albums need approval again.
   b.albumFloor.used = f.amount - 1000;
   const p = s.albums.at(-1);
   p.released = true;
   a.inspiration = 90;
   a.energy = 100;
-  assert.throws(() => album(s, a), /Board approval needed/);
+  assert.throws(() => album(s, a), /will not approve/);
 });
 
 test("a review resets the floor; high confidence opens one negotiation; a low one loses a level", () => {

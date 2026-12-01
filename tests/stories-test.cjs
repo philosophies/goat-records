@@ -127,7 +127,7 @@ test("a queued beat is dropped when its artist leaves", () => {
   assert.equal(run(s, "first-hit").done, true);
 });
 
-test("a paid choice that needs board approval keeps the card for afterwards", () => {
+test("a paid choice the board refuses is unavailable and the card stays", () => {
   const s = G.create(81, { ceo: true });
   s.cash = 1e7;
   s.company.phase = 2;
@@ -149,9 +149,11 @@ test("a paid choice that needs board approval keeps the card for afterwards", ()
     ],
   };
   s.event = card;
-  G.choose(s, 0);
-  assert.equal(s.event.type, "approval");
-  assert.equal(s.eventQueue[0], card, "the story card waits behind the approval");
+  assert.equal(G.eventOptionAvailable(s, card.options[0]), false);
+  assert.throws(() => G.choose(s, 0), /will not approve/);
+  assert.equal(s.event, card, "the story card stays for another choice");
+  G.choose(s, 1);
+  assert.equal(s.event, null);
 });
 
 test("saves keep story state and refuse broken ones", () => {

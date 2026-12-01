@@ -613,39 +613,58 @@ test("Over budget the action still works with high freedom but costs confidence 
   assert.equal(s.company.board.spent, 0, "a new period starts the count again");
 });
 
-test("Medium and low freedom ask before going past the budget; the board decides", () => {
+test("Medium and low freedom go past the budget only with the board: it decides at once, with no card", () => {
   for (const freedom of ["medium", "low"]) {
     const s = budgetRun(freedom, DRIVE);
     drive(s);
-    assert.throws(() => drive(s), /Board approval needed/);
-    assert.equal(s.event.type, "approval");
-    assert.equal(s.company.board.spent, DRIVE, "nothing spent yet");
-    G.choose(s, 0);
-    assert.equal(s.event, null);
     drive(s);
-    assert.equal(s.company.board.spent, 2 * DRIVE, "approved for this week");
+    assert.equal(s.event, null, "no approval card");
+    assert.equal(s.company.board.spent, 2 * DRIVE, "approved and paid");
+    assert.match(
+      s.news[0],
+      /The board approved it \(confidence \d+\)\. This \$1,200 payment goes past the period budget\./,
+    );
   }
   const refused = budgetRun("medium", DRIVE, APPROVAL.grant - 5);
   drive(refused);
-  assert.throws(() => drive(refused), /Board approval needed/);
-  G.choose(refused, 0);
-  assert.throws(() => drive(refused), /Board approval needed/, "a refused request stays refused");
-  G.choose(refused, 1);
-  assert.equal(refused.event, null, "dropping it clears the request");
+  const cash = refused.cash;
+  assert.throws(() => drive(refused), /The board will not approve this\..*says yes at 50/);
+  assert.equal(refused.event, null, "no card for a refusal either");
+  assert.equal(refused.company.board.spent, DRIVE, "nothing spent");
+  assert.equal(refused.cash, cash);
+  assert.throws(() => drive(refused), /will not approve/, "a refused payment stays refused");
 });
 
-test("Approvals last only for the week they were given", () => {
+test("An approval lasts for the week it was given", () => {
   const s = budgetRun("medium", DRIVE);
   drive(s);
-  assert.throws(() => drive(s), /approval/);
-  G.choose(s, 0);
+  drive(s);
+  assert.deepEqual(
+    s.company.board.approvals.map((x) => [x.kind, x.week]),
+    [["overBudget", s.week]],
+  );
   settle(s);
-  assert.throws(() => drive(s), /approval/);
+  setMood(s, APPROVAL.grant - 5);
+  s.company.board.confidence = APPROVAL.grant - 5;
+  assert.throws(() => drive(s), /will not approve/, "last week's approval does not carry over");
+});
+
+test("A card option the board would refuse is shown unavailable", () => {
+  const s = budgetRun("medium", DRIVE, APPROVAL.grant - 5);
+  drive(s);
+  const option = { label: "pay", hint: "", cost: 800 };
+  s.event = { type: "artist", title: "t", body: "b", options: [option, { label: "free", hint: "" }] };
+  assert.equal(G.boardRefuses(s, 800), true);
+  assert.equal(G.eventOptionAvailable(s, option), false);
+  assert.equal(G.eventOptionAvailable(s, s.event.options[1]), true);
+  s.company.board.confidence = APPROVAL.grant;
+  setMood(s, APPROVAL.grant);
+  assert.equal(G.eventOptionAvailable(s, option), true);
 });
 
 test("Low freedom: a big signing needs approval; medium and high do not", () => {
-  const big = (freedom) => {
-    const s = budgetRun(freedom, 1e6);
+  const big = (freedom, mood) => {
+    const s = budgetRun(freedom, 1e6, mood);
     s.reputation = 80;
     const c = s.candidates[0],
       fee = G.contractQuote(s, c).fee;
@@ -654,19 +673,20 @@ test("Low freedom: a big signing needs approval; medium and high do not", () => 
     return { s, c };
   };
   for (const freedom of ["medium", "high"]) {
-    const { s, c } = big(freedom);
+    const { s, c } = big(freedom, APPROVAL.grant - 5);
     G.sign(s, c.id);
     assert.ok(
       s.artists.some((a) => a.id === c.id),
       freedom,
     );
   }
-  const { s, c } = big("low");
-  assert.throws(() => G.sign(s, c.id), /big signing/);
-  assert.ok(!s.artists.some((a) => a.id === c.id));
-  G.choose(s, 0);
+  const low = big("low", APPROVAL.grant - 5);
+  assert.throws(() => G.sign(low.s, low.c.id), /will not approve.*big signing/);
+  assert.ok(!low.s.artists.some((a) => a.id === low.c.id));
+  const { s, c } = big("low", APPROVAL.grant + 10);
   G.sign(s, c.id);
   assert.ok(s.artists.some((a) => a.id === c.id));
+  assert.ok(s.news.some((n) => n.includes("The board approved it") && n.includes("big signing")));
 });
 
 /** A signed artist ready to record, with one album already released in `genre`. */
@@ -689,12 +709,20 @@ test("Low freedom: a risky theme needs approval; medium and high do not", () => 
     G.record(s, plan(a, "Pop", [theme]));
     assert.equal(s.albums.filter((p) => !p.released).length, 1, freedom);
   }
+  const cold = studio("low");
+  cold.s.themes = [...new Set([...(cold.s.themes || []), theme])];
+  cold.s.company.board.confidence = APPROVAL.grant - 5;
+  setMood(cold.s, APPROVAL.grant - 5);
+  assert.throws(
+    () => G.record(cold.s, plan(cold.a, "Pop", [theme])),
+    new RegExp(`will not approve.*risky theme: ${theme}`),
+  );
+  assert.equal(cold.s.albums.filter((p) => !p.released).length, 0);
   const { s, a } = studio("low");
   s.themes = [...new Set([...(s.themes || []), theme])];
-  assert.throws(() => G.record(s, plan(a, "Pop", [theme])), new RegExp(`risky theme: ${theme}`));
-  G.choose(s, 0);
   G.record(s, plan(a, "Pop", [theme]));
   assert.equal(s.albums.filter((p) => !p.released).length, 1);
+  assert.ok(s.news.some((n) => n.includes(`risky theme: ${theme}`)));
 });
 
 test("Low freedom: a genre the label has never released needs approval; medium and high do not", () => {
@@ -706,11 +734,14 @@ test("Low freedom: a genre the label has never released needs approval; medium a
   const known = studio("low", "Pop");
   G.record(known.s, plan(known.a, "Pop"));
   assert.equal(known.s.event, null, "a genre the label knows is fine");
+  const cold = studio("low", "Pop");
+  cold.s.company.board.confidence = APPROVAL.grant - 5;
+  setMood(cold.s, APPROVAL.grant - 5);
+  assert.throws(() => G.record(cold.s, plan(cold.a, "Country")), /will not approve.*new genre/);
   const { s, a } = studio("low", "Pop");
-  assert.throws(() => G.record(s, plan(a, "Country")), /new genre/);
-  G.choose(s, 0);
   G.record(s, plan(a, "Country"));
   assert.equal(s.albums.filter((p) => !p.released).length, 1);
+  assert.ok(s.news.some((n) => n.includes("new genre")));
 });
 
 test("Without a board nothing needs approval and nothing is tracked", () => {
