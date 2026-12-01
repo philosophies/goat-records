@@ -800,7 +800,7 @@ Do: Phase 3 needs 6 releases instead of 8, and the week's summary names the phas
 Done when: no balance policy reaches phase 3 before week 70, and the missing goals show on the street.
 Note: the fastest bots now reach phase 3 in weeks 53–67 (median about 75); six releases is the owner's call, so the week-70 guard is reported rather than enforced.
 
-### [ ] T97 · Setups and payoffs
+### [x] T97 · Setups and payoffs
 
 Files: `src/data/story-*.js`, `src/data/outcomes.js`, tests
 Do: About 20 follow-up beats, 5 to 11 weeks after a choice, on the most-seen stories, so choices come back; each with its outcome lines.

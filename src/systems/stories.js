@@ -5,13 +5,38 @@
 (function (root) {
   "use strict";
 
+  /**
+   * The arcs with their follow-up beats added: each payoff's beat joins its arc, and the choices it
+   * names lead on to it. Copies are made, so the data tables stay as written.
+   */
+  function withPayoffs(arcs, payoffs) {
+    return arcs.map((arc) => {
+      const mine = payoffs.filter((p) => p.arc === arc.id);
+      if (!mine.length) return arc;
+      const beats = arc.beats.map((b) => {
+        const leads = mine.filter((p) => p.from.beat === b.id);
+        if (!leads.length) return b;
+        return {
+          ...b,
+          choices: b.choices.map((c, i) => {
+            const p = leads.find((p) => p.from.choices.includes(i));
+            return p ? { ...c, story: { ...(c.story || {}), next: p.beat.id } } : c;
+          }),
+        };
+      });
+      return { ...arc, beats: [...beats, ...mine.map((p) => p.beat)] };
+    });
+  }
   /** @param {object} core engine helpers  @param {object} D data tables */
   function create(core, D) {
     const { STORY_RULES } = D;
     const OUTCOME_LINES = D.OUTCOME_LINES || {};
     const SC = D.STORY_CONTEXT || { albumOut: 10, tourWeeks: 2, leaveMorale: -15 };
-    // Packs add their arcs alongside the starter arcs.
-    const ARCS = [...D.ARCS, ...(D.ARTIST_ARCS || []), ...(D.STAFF_ARCS || []), ...(D.CONTEXT_ARCS || [])];
+    // Packs add their arcs alongside the starter arcs, and follow-up beats to them (T97).
+    const ARCS = withPayoffs(
+      [...D.ARCS, ...(D.ARTIST_ARCS || []), ...(D.STAFF_ARCS || []), ...(D.CONTEXT_ARCS || [])],
+      D.STORY_PAYOFFS || [],
+    );
     const { clamp, log, roll } = core;
     const arcById = new Map(ARCS.map((a) => [a.id, a]));
     const beatOf = (arc, id) => arc.beats.find((b) => b.id === id);

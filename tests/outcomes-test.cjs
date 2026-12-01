@@ -10,6 +10,7 @@ const D = Object.assign(
   require("../src/data/story-staff.js"),
 );
 const { COMPANY_EVENTS } = require("../src/data/events.js");
+const { STORY_PAYOFFS } = require("../src/data/story-payoffs.js");
 const { OUTCOME_LINES, OUTCOME_BANDS, EVENT_OUTCOME_LINES } = require("../src/data/outcomes.js");
 let count = 0;
 const test = (name, fn) => {
@@ -31,6 +32,7 @@ test("every story choice has its outcome line, and every line belongs to a choic
   for (const set of ["ARCS", "ARTIST_ARCS", "CONTEXT_ARCS", "STAFF_ARCS"])
     for (const a of D[set])
       for (const b of a.beats) b.choices.forEach((_, i) => keys.push(`${a.id}/${b.id}/${i}`));
+  for (const p of STORY_PAYOFFS) p.beat.choices.forEach((_, i) => keys.push(`${p.arc}/${p.beat.id}/${i}`));
   assert.deepEqual(
     keys.filter((k) => !OUTCOME_LINES[k]),
     [],
