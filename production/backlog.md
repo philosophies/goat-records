@@ -761,7 +761,7 @@ Files: `src/app.js`, `src/ui/report.js`, `src/systems/catalog.js`, tests
 Do: Show last week's revenue beside the overhead and cash, with its parts on hover; fix the play report's album earnings (it read the wrong field) and put thousands separators in money headlines.
 Done when: the top bar shows revenue for the week just settled, a harness checks it, and the report lists each album's label earnings.
 
-### [ ] T93 · Outcome storylines
+### [x] T93 · Outcome storylines
 
 Files: `src/data/*.js`, `src/systems/stories.js`, `src/systems/fortune.js`, `src/engine.js`, `src/ui/fortune.js`, tests
 Do: After a choice, the reveal and the news tell what happened next in the card's own story, in a line that fits the outcome drawn; one headline per choice instead of two.

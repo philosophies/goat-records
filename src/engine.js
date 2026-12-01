@@ -36,7 +36,7 @@
     }
   }
   // Data files that belong to no single system (story packs).
-  const EXTRA_DATA = ["story-artists", "story-staff", "story-context"];
+  const EXTRA_DATA = ["story-artists", "story-staff", "story-context", "outcomes"];
   if (isNode)
     for (const n of ["core", ...SYSTEM_NAMES, ...EXTRA_DATA]) optionalRequire("./data/" + n + ".js");
   const D = root.GoatData,
@@ -782,7 +782,7 @@
     const before = luck ? api.fortuneSnapshot(s, e) : null;
     if (e.type === "companyEvent") {
       try {
-        E.resolve(s, e, o);
+        E.resolve(s, e, o, { silent: !quiet });
       } catch (error) {
         // An over-budget choice opens an approval request. Return to the original decision afterward.
         if (s.event?.type !== "approval") throw error;
@@ -811,7 +811,6 @@
         if (o.mult) p.boosts.push({ start: s.week + 1, until: s.week + (o.boostWeeks || 3), mult: o.mult });
       }
       if (o.delay) s.effects.push({ ...o.delay, week: s.week + o.delay.after, artist: e.artist });
-      if (!quiet) log(s, `${e.title}: ${o.label}.${luck ? ` ${luck.name}.` : ""}`);
     }
     return { o, luck, before };
   }
@@ -821,6 +820,10 @@
     const done = resolveChoice(s, e, index);
     if (!done) return;
     const { o, luck, before } = done;
+    // One headline per choice: what happened next, the outcome drawn and its biggest changes (T93).
+    const changes = luck ? api.fortuneChanges(s, e, before) : [],
+      story = api.outcomeStory ? api.outcomeStory(s, e, o, luck, changes) : `${o.label}.`;
+    log(s, `${e.title}: ${story}`);
     if (luck && s.event === e) {
       s.company.lastOutcome = {
         week: s.week,
@@ -829,7 +832,9 @@
         risk: luck.risk,
         tier: luck.tier,
         name: luck.name,
-        effects: api.fortuneChanges(s, e, before),
+        effects: changes,
+        story,
+        ...(e.outcomeLine ? { line: e.outcomeLine } : {}),
         ...(e.major ? { major: true } : {}),
         ...(e.headline ? { headline: e.headline } : {}),
         seen: false,

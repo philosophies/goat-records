@@ -1,6 +1,7 @@
 (function (root) {
   "use strict";
-  function create(core, { COMPANY_EVENTS, COMPANY_EVENT_INTERVAL }) {
+  function create(core, D) {
+    const { COMPANY_EVENTS, COMPANY_EVENT_INTERVAL } = D;
     const { clamp, log, pay, roll } = core;
     const byId = new Map(COMPANY_EVENTS.map((event) => [event.id, event]));
 
@@ -123,7 +124,8 @@
       );
     }
 
-    function resolve(s, entry, option) {
+    /** `silent`: the player chose, and the engine writes the headline (with entry.fellThrough). */
+    function resolve(s, entry, option, { silent = false } = {}) {
       if (option.defer) {
         const { eventId, dueWeek, artist, album } = entry;
         (s.company.deferredEvents ??= []).push({ eventId, dueWeek, artist, album });
@@ -137,7 +139,17 @@
       const scaleFortune = core.api?.()?.scaleFortune;
       const effects = succeeded ? choice.effects : choice.failure;
       effect(s, entry, entry.fortune && scaleFortune ? scaleFortune(effects, entry.fortune) : effects);
-      log(s, `${event.title}: ${choice.label}.${succeeded ? "" : " The plan fell through."}`);
+      entry.fellThrough = !succeeded;
+      // What happens next, in the card's own words (T93); the engine adds the outcome drawn.
+      const line = (D.EVENT_OUTCOME_LINES || {})[`${event.id}/${option.choice}`];
+      if (line) {
+        const api = core.api?.(),
+          who = s.artists?.find((a) => a.id === entry.artist);
+        entry.outcomeLine = line
+          .replaceAll("{name}", who?.name || "the artist")
+          .replaceAll("{label}", api?.labelName?.(s) || "the label");
+      }
+      if (!silent) log(s, `${event.title}: ${choice.label}.${succeeded ? "" : " The plan fell through."}`);
     }
 
     function expire(s) {

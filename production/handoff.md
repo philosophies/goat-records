@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T93 outcome storylines
-**Next step:** Build T93, then T94 the drama review. design/spine.md is the reference.
+**Current task:** t93-outcome-storylines merged
+**Next step:** T94: write the drama and retention review and wait for approval of its tasks
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

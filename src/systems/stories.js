@@ -8,6 +8,7 @@
   /** @param {object} core engine helpers  @param {object} D data tables */
   function create(core, D) {
     const { STORY_RULES } = D;
+    const OUTCOME_LINES = D.OUTCOME_LINES || {};
     const SC = D.STORY_CONTEXT || { albumOut: 10, tourWeeks: 2, leaveMorale: -15 };
     // Packs add their arcs alongside the starter arcs.
     const ARCS = [...D.ARCS, ...(D.ARTIST_ARCS || []), ...(D.STAFF_ARCS || []), ...(D.CONTEXT_ARCS || [])];
@@ -424,7 +425,9 @@
       // The card's own label, with names filled in.
       (b.log[key] ??= []).push({ week: s.week, arc: arc.id, title: e.title, choice: o.label });
       b.log[key] = b.log[key].slice(-STORY_RULES.logSize);
-      log(s, `${e.title}: ${o.label}.`);
+      // What happens next, in the story's own words; the engine writes the headline (T93).
+      const line = OUTCOME_LINES[`${arc.id}/${beat.id}/${o.storyChoice}`];
+      if (line) e.outcomeLine = fill(line, s, who, run);
     }
     // ---- Consequences for an artist's tour and place at the label ----
     /** Tour changes, then whether the artist leaves. Notes go on the card for the outcome reveal. */
