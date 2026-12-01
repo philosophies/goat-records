@@ -299,7 +299,22 @@ function updateAlbumQuote() {
 function expectationCard(p) {
   const e = p.expectation;
   if (!e || e.legacy) return '<p class="muted">Legacy release · no retroactive performance assessment.</p>';
-  return `<div class="expectation ${e.status === "underperformed" ? "missed" : ""}"><b>${e.status === "met" ? "EXPECTATIONS MET" : e.status === "underperformed" ? "UNDERPERFORMED" : "ALBUM EXPECTATION"}</b><p>${money(p.total)} / ${money(e.target)} label revenue<br>Value at booking ${money(e.artistValue)}${e.previousTitle ? "<br>Prior album revenue " + money(e.previousRevenue) : ""}</p><div class="progress"><span style="width:${Math.min(100, (p.total / e.target) * 100)}%"></span></div><small>${e.status === "pending" ? "Assessed after all earning weeks, including extensions." : e.status === "met" ? "Artist morale +8; artist and label reputation +2." : `Morale −${e.penalties.morale}, artist & label reputation −${e.penalties.reputation}, fame −${e.penalties.fame}.`}</small></div>`;
+  // In a CEO run the album's own tour counts toward the target.
+  const credit = G.albumCredit(state, p),
+    V = G.ALBUM_VERDICT,
+    title = { met: "EXPECTATIONS MET", underperformed: "UNDERPERFORMED", critics: "A CRITICS' RECORD" }[
+      e.status
+    ],
+    tourLine = state.company && credit.tourNet ? `<br>Its tour ${money(credit.tourNet)}` : "",
+    note =
+      e.status === "pending"
+        ? `Assessed after all earning weeks, including extensions${state.company ? ", and once its tour is home" : ""}.`
+        : e.status === "met"
+          ? `Artist morale +${V.met.morale}; artist and label reputation +${V.met.reputation}.`
+          : e.status === "critics"
+            ? `Short of the target, but quality ${p.quality}: artist morale −${e.penalties.morale}, nothing else lost.`
+            : `Morale −${e.penalties.morale}, artist & label reputation −${e.penalties.reputation}, fame −${e.penalties.fame}.`;
+  return `<div class="expectation ${e.status === "underperformed" ? "missed" : ""}"><b>${title || "ALBUM EXPECTATION"}</b><p>${money(credit.total)} / ${money(e.target)} ${state.company ? "label revenue and tour" : "label revenue"}<br>Albums ${money(p.total)}${tourLine}<br>Value at booking ${money(e.artistValue)}${e.previousTitle ? "<br>Prior album revenue " + money(e.previousRevenue) : ""}</p><div class="progress"><span style="width:${Math.min(100, (credit.total / e.target) * 100)}%"></span></div><small>${note}</small></div>`;
 }
 /** A length of time in weeks, with any odd days: "4 weeks", "4 weeks 3 days", "5 days". */
 function weeksText(days) {

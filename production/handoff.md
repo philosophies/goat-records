@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-12-01
 **Branch:** `main`
-**Current task:** t94-drama-review merged
-**Next step:** Wait for the owner to approve T95–T99 from design/drama-review.md, then add them to the backlog
+**Current task:** t95-album-verdict merged
+**Next step:** T96: a floor under the drama
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

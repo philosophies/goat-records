@@ -212,9 +212,11 @@ All four add-ons plus the lean base cost $29,000 and take nine weeks for Teen/Ad
 
 ## Expectations and morale
 
-The album target is frozen at recording start. It is the rounded maximum of $4,000, 75% of artist market value, 95% of that artist's latest album label revenue to date, and 65% of this project's total investment. This target measures label album revenue after royalties and distribution, excluding tour income or award prizes.
+The album target is frozen at recording start. It is the rounded maximum of $4,000, 75% of artist market value, 95% of that artist's latest album label revenue to date, and 65% of this project's total investment. This target measures label album revenue after royalties and distribution, excluding award prizes (and, outside CEO runs, tour income).
 
-Assessment occurs on the advance after the earning window closes, allowing week-12 encore choices to extend the run first. Meeting the target grants morale and reputation. Missing it reduces morale, artist reputation/fame and label reputation/fame in proportion to the shortfall. Assessment happens once; low morale also weakens subsequent production ratings. Idle artists recover morale slowly. Catalog cards show target, progress and final penalties. Old released albums are exempt from retroactive expectations.
+Assessment occurs on the advance after the earning window closes, allowing week-12 encore choices to extend the run first. Meeting the target grants artist morale +8 and artist and label reputation +2. Missing it reduces morale (8 + 20 × the shortfall), artist and label reputation (2 + 6 ×) and fame (1 + 5 ×), each rounded up, where the shortfall is 1 − revenue ÷ target.
+
+In a CEO run the album's own tour counts: the tour's net, when positive, is added to the album's label revenue, and the verdict waits for a tour still on the road (at most 26 weeks past the earning weeks). An album of quality 90 or more that still falls short is a critics' record: the artist loses 4 morale and nothing else is lost. Assessment happens once; low morale also weakens subsequent production ratings. Idle artists recover morale slowly. Catalog cards show target, progress and final penalties. Old released albums are exempt from retroactive expectations.
 
 ## Tours: the tour bus
 
