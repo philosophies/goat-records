@@ -4,7 +4,8 @@
 // never stall: a waiting card can always be answered, and a ready album can always be released.
 // FUZZ_SEEDS and FUZZ_WEEKS make a longer run (the audit used 40 × 1040).
 const assert = require("node:assert/strict"),
-  G = require("../src/engine.js");
+  G = require("../src/engine.js"),
+  { tracker } = require("./invariants.cjs");
 const SEEDS = Number(process.env.FUZZ_SEEDS || 4),
   WEEKS = Number(process.env.FUZZ_WEEKS || 260);
 
@@ -136,6 +137,7 @@ for (let seed = Number(process.env.FUZZ_FROM || 1); seed <= SEEDS; seed++) {
   // Runs start at every phase, so late systems get played too.
   s.company.phase = Math.max(s.company.phase, 1 + (seed % 6));
   let stuck = 0;
+  const check = tracker();
   for (let w = 0; s.week <= WEEKS && w < WEEKS * 2 && !s.finished; w++) {
     // A random player who keeps the lights on: money is topped up, so the run lasts and every
     // system gets its turn. Balance is not under test here.
@@ -195,6 +197,7 @@ for (let seed = Number(process.env.FUZZ_FROM || 1); seed <= SEEDS; seed++) {
       }
     } else stuck = 0;
     if (!finite(s)) problems.push(`seed ${seed} week ${s.week}: a number is not finite`);
+    for (const p of check(s)) problems.push(`seed ${seed} ${p}`);
     if (w % 13 === 0 || s.finished) {
       const copy = JSON.parse(JSON.stringify(s));
       if (!G.validSystemsSave(copy) || !G.validManagementSave(copy) || !G.validRoadSave(copy))

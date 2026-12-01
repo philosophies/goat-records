@@ -74,3 +74,5 @@ Page globals for feature scripts: `GoatLot.say(text, key, facilityId)` shows a s
 ## Checks
 
 `node run-checks.cjs` runs every suite in `tests/`. Interface harnesses load scripts in `index.html` order through `tests/load-interface.cjs`, so new interface files are picked up automatically.
+
+Play checks in `tests/invariants.cjs` run after every week of the fuzz and balance runs: numbers stay finite, no unreleased album goes 12 weeks without moving unless it waits on the player, no more than 40 cards wait, and nothing a CEO player reads counts days. The balance runs also report new music's and the Vault's share of income in each five-year block.
