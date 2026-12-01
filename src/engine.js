@@ -308,8 +308,14 @@
     s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
     return s.seed / 4294967296;
   }
+  /** Money in a headline reads with thousands separators: $193914 becomes $193,914. */
+  const moneyText = (text) =>
+    String(text).replace(
+      /\$(-?)(\d{4,})(?![\d,])/g,
+      (_, sign, n) => `${sign ? "−" : ""}$${Number(n).toLocaleString("en-US")}`,
+    );
   function log(s, message) {
-    s.news.unshift(`W${s.week}: ${message}`);
+    s.news.unshift(`W${s.week}: ${moneyText(message)}`);
     s.news = s.news.slice(0, 60);
   }
   function tier(s) {
@@ -2905,6 +2911,27 @@
      */
     /** An album check-in card for album `p` at its 3/6/9/12-week checkpoint or "calendar". */
     albumEvent: (s, p, checkpoint) => albumEvent(s, p, checkpoint),
+    /**
+     * The week just settled: revenue by source (albums, tours, company income and the rest), the
+     * weekly overhead and the cash change. Zeros before the first settlement.
+     */
+    weekRevenue: (s) => {
+      const r = s.financeHistory?.at(-1) || {},
+        albums = r.albumIncome || 0,
+        tours = r.tourIncome || 0,
+        company = Object.values(r.companyRevenue || {}).reduce((n, v) => n + v, 0),
+        other = (r.hqIncome || 0) + (r.otherIncome || 0) - company;
+      return {
+        week: r.week ?? null,
+        albums,
+        tours,
+        company,
+        other,
+        total: albums + tours + company + other,
+        overhead: upkeep(s),
+        net: r.cashChange ?? 0,
+      };
+    },
     settleByTeam: (s, e, order) => {
       const keep = s.event,
         queue = s.eventQueue.filter((x) => x !== e);

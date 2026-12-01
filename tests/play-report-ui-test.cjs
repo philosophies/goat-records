@@ -57,6 +57,12 @@ assert.equal(rows.length, 52, "one line for each of the last 52 weeks");
 assert.match(rows[0], /^W\d+: -?\$[\d,]+ \(albums/);
 assert.match(text, /\nHeadlines\n- W\d+:/);
 assert.doesNotMatch(text, /NaN|undefined|\[object/);
+// Each release lists the label's earnings from it (T92: the report once read the wrong field).
+{
+  const st = JSON.parse(JSON.stringify(run("state")));
+  st.albums.push({ id: 999, title: "Ride", released: true, quality: 99, age: 18, total: 18173 });
+  assert.match(playReport(st), /\n- Ride: quality 99, 18 weeks out, earned \$18,173/);
+}
 assert.match(text, /\n- [^:]+: \w+, (rising|star|superstar), fans \d+/);
 
 // Settings offers the report in a CEO run, and the button copies it.

@@ -30,6 +30,7 @@ The street is the main screen. Your buildings sit along it, with floors you add 
 - **Tour bus**: tours on the road.
 - **Office**: company goals, finances, the boardroom, your team and the label's name.
 - **Phone** (bottom corner): the inbox, a calendar, contacts, your wallet and settings.
+- **Top bar**: your cash, last week's revenue and the weekly overhead side by side; hover the revenue for where it came from.
 
 A mentor, Augie Delmonte, walks new players through the first steps. You can send him away at any time.
 

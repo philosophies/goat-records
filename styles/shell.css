@@ -197,6 +197,9 @@ select {
 #stats .stat.bad b {
   color: #ff8a7a;
 }
+#stats .stat.good b {
+  color: #9ee6a8;
+}
 .hud-sound {
   padding: 6px 10px;
   font-size: 12px;
