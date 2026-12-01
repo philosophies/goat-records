@@ -190,5 +190,96 @@ ${headwear(kind, genre, accent)}`;
     return t ? svg(t[0], t[1], width, t[2](accent), "", "art town-icon") : "";
   }
 
-  return { person, floorIcon, townIcon, shade, hash };
+  // ---------------- The sky over the street (T101) ----------------
+  /** Pseudo-random numbers from a seed, the same every time, so the skyline never moves. */
+  function seq(seed) {
+    let x = hash(seed) || 1;
+    return () =>
+      ((x = Math.imul(x ^ (x >>> 15), 2246822507) ^ Math.imul(x ^ (x >>> 13), 3266489909)) >>> 0) /
+      4294967296;
+  }
+  /**
+   * The backdrop behind the street: sky, sun or moon and stars, clouds, hills with radio masts and
+   * a city skyline whose windows light up at night (more of them as the company grows).
+   * look: colours for day and night (T102 gives each era its own).
+   */
+  function sky({ time = "day", lit = 0.4, look = {} } = {}) {
+    const night = time === "night",
+      L = { ...SKY_LOOK, ...look },
+      c = night ? L.night : L.day,
+      r = seq("skyline");
+    let towers = "",
+      windows = "";
+    for (let x = -20; x < 1220;) {
+      const w = 34 + Math.round(r() * 60),
+        h = 70 + Math.round(r() * 170),
+        top = 560 - h;
+      towers += `<rect x="${x}" y="${top}" width="${w}" height="${h}" />`;
+      if (r() < 0.25) towers += `<rect x="${x + w / 2 - 1}" y="${top - 18}" width="2" height="18" />`;
+      else if (r() < 0.3) towers += `<path d="M${x + 4} ${top}l${w / 2 - 4} -14l${w / 2 - 4} 14z" />`;
+      if (night)
+        for (let wy = top + 10; wy < 548; wy += 12)
+          for (let wx = x + 5; wx < x + w - 6; wx += 9)
+            if (r() < lit) windows += `<rect x="${wx}" y="${wy}" width="3" height="4" />`;
+      if (!night)
+        for (let wy = top + 12; wy < 548; wy += 16)
+          windows += `<rect x="${x + 4}" y="${wy}" width="${w - 8}" height="2" />`;
+      if (false)
+        for (let wy = top + 10; wy < 548; wy += 12)
+          for (let wx = x + 5; wx < x + w - 6; wx += 9)
+            if (r() < lit) windows += `<rect x="${wx}" y="${wy}" width="3" height="4" />`;
+      x += w + 4 + Math.round(r() * 18);
+    }
+    const stars = night
+      ? Array.from(
+          { length: 70 },
+          () =>
+            `<circle cx="${Math.round(r() * 1200)}" cy="${Math.round(r() * 330)}" r="${(0.6 + r() * 1.2).toFixed(1)}"/>`,
+        ).join("")
+      : "";
+    const cloud = (x, y, k) =>
+      `<g class="sky-cloud" style="--x:${x}px" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="10" rx="58" ry="14"/><ellipse cx="-22" cy="2" rx="26" ry="18"/><ellipse cx="14" cy="-4" rx="32" ry="24"/><ellipse cx="44" cy="6" rx="22" ry="14"/></g>`;
+    return `<svg class="sky-art" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1">${c.sky.map((col, i) => `<stop offset="${i / (c.sky.length - 1)}" stop-color="${col}"/>`).join("")}</linearGradient>
+<radialGradient id="sunGlow"><stop offset="0" stop-color="${c.glow}" stop-opacity=".6"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky.at(-1)}" stop-opacity="0"/><stop offset="1" stop-color="${c.sky.at(-1)}" stop-opacity="${night ? 0.35 : 0.55}"/></linearGradient>
+<mask id="moonCut"><circle cx="930" cy="130" r="30" fill="#fff"/><circle cx="944" cy="122" r="27" fill="#000"/></mask></defs>
+<rect width="1200" height="600" fill="url(#skyFill)"/>
+<g fill="#fff">${stars}</g>
+<circle cx="930" cy="${night ? 130 : 190}" r="${night ? 80 : 120}" fill="url(#sunGlow)"/>
+${night ? `<circle cx="930" cy="130" r="30" fill="${c.sun}" mask="url(#moonCut)"/>` : `<circle cx="930" cy="190" r="42" fill="${c.sun}"/>`}
+<g fill="${c.cloud}" opacity="${night ? 0.14 : 0.85}">${cloud(180, 110, 1)}${cloud(620, 70, 0.7)}${cloud(1040, 260, 0.55)}</g>
+<path d="M0 500 C120 430 220 450 330 410 S560 380 700 430 S960 380 1200 440 V600 H0z" fill="${c.hills[0]}"/>
+<path d="M300 413v-46M298 367h4M840 404v-56M838 348h4" stroke="${c.hills[0]}" stroke-width="3"/>
+${night ? `<circle cx="300" cy="364" r="3" fill="#ff4a4a" class="mast-light"/><circle cx="840" cy="345" r="3" fill="#ff4a4a" class="mast-light"/>` : ""}
+<path d="M0 520 C160 480 300 500 460 470 S760 470 900 490 S1100 470 1200 485 V600 H0z" fill="${c.hills[1]}"/>
+<g fill="${c.towers}">${towers}</g>
+<g fill="${night ? c.windows : "#ffffff"}" opacity="${night ? 0.75 : 0.18}">${windows}</g>
+<rect y="380" width="1200" height="180" fill="url(#haze)"/>
+<rect y="556" width="1200" height="44" fill="${c.towers}"/>
+</svg>`;
+  }
+  // The look of the sky by day and by night; an era can replace any part of it (T102).
+  const SKY_LOOK = {
+    day: {
+      sky: ["#4f9fd0", "#8cc6e3", "#cfe6ee", "#f6d3a0", "#f2a66c"],
+      glow: "#fff1c2",
+      sun: "#fff4cf",
+      cloud: "#ffffff",
+      hills: ["#c9a58a", "#b0876f"],
+      towers: "#b4c3d1",
+      windows: "#f3d25b",
+    },
+    night: {
+      sky: ["#06040b", "#120a20", "#2a0f2c", "#4e1630", "#7a2230"],
+      glow: "#e9e4f5",
+      sun: "#f1ecdc",
+      cloud: "#e9e4f5",
+      hills: ["#24122a", "#1b0d20"],
+      towers: "#1d1430",
+      windows: "#f3d25b",
+    },
+  };
+
+  return { person, floorIcon, townIcon, sky, SKY_LOOK, shade, hash };
 })();

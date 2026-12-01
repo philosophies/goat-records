@@ -161,7 +161,10 @@ const GoatClock = {
     const day = $("dateDay");
     if (day) day.textContent = String(this.day());
     const scene = $("scene");
-    if (state?.company && scene?.dataset) scene.dataset.time = this.day() >= 5 ? "night" : "day";
+    if (state?.company && scene?.dataset) {
+      scene.dataset.time = this.day() >= 5 ? "night" : "day";
+      if (typeof paintSky === "function") paintSky(scene.dataset.time);
+    }
   },
   frame() {
     const now = Date.now(),

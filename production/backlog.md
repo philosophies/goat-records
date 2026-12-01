@@ -814,7 +814,7 @@ Files: `src/ui/*.js`, `styles/*.css`, tests
 Do: Draw people, floor icons and street details on a finer pixel grid, sharp on high-density screens.
 Done when: screenshots at desktop and phone sizes show the finer art, with no console errors.
 
-### [ ] T101 · Reimagined graphics
+### [x] T101 · Reimagined graphics
 
 Files: `src/ui/street.js`, `src/ui/lot.js`, `styles/street.css`, `styles/lot.css`
 Do: New art for the street, buildings, rooms and sky in the West Coast look, with day and night.

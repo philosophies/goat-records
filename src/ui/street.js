@@ -149,7 +149,10 @@ function streetProp(def, i, lineup) {
   if (i === 0) return '<i class="street-prop lowrider" aria-hidden="true"></i>';
   if (!state.company.buildings.some((b) => b.id === next.id))
     return '<i class="street-prop fence" aria-hidden="true"></i>';
-  return `<i class="street-prop palm ${owned && i % 2 ? "tall" : ""}" aria-hidden="true"></i>`;
+  // Palms and street lamps take turns between the label's buildings (T101).
+  return i % 2
+    ? '<i class="street-prop lamp" aria-hidden="true"></i>'
+    : `<i class="street-prop palm ${owned ? "tall" : ""}" aria-hidden="true"></i>`;
 }
 function streetHtml() {
   const lineup = streetLineup();

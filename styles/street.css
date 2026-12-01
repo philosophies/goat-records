@@ -796,3 +796,145 @@ body.ceo-run .street-floor .street-person {
 .roster-chip .person-art {
   margin: -3px 0;
 }
+
+/* ---------- The street, reimagined (T101) ---------- */
+/* The sky art covers the old sun, clouds and skyline. */
+.scene.street-scene .sky .sky-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 30px);
+}
+.scene.street-scene .sky .sun,
+.scene.street-scene .sky .cloud,
+.scene.street-scene .sky .skyline {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-art .sky-cloud {
+    animation: sky-drift 140s linear infinite;
+  }
+  .sky-art .sky-cloud:nth-of-type(2) {
+    animation-duration: 190s;
+    animation-delay: -60s;
+  }
+  .sky-art .sky-cloud:nth-of-type(3) {
+    animation-duration: 240s;
+    animation-delay: -120s;
+  }
+  .sky-art .mast-light {
+    animation: mast-blink 2s steps(1) infinite;
+  }
+}
+@keyframes sky-drift {
+  from {
+    translate: -500px 0;
+  }
+  to {
+    translate: 900px 0;
+  }
+}
+@keyframes mast-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* Facades: each building has its own material over its wall colour. */
+.street-building.bldg-apartment {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 14px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 40%, rgba(0, 0, 0, 0.18));
+}
+.street-building.bldg-storefront {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1.5px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 40%, rgba(0, 0, 0, 0.2));
+  background-size:
+    5px 5px,
+    100% 100%;
+}
+.street-building.bldg-studio,
+.street-building.bldg-media {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 34px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 40%, rgba(0, 0, 0, 0.22));
+}
+.street-building.bldg-office,
+.street-building.bldg-overseas {
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.14) 0 28%,
+      transparent 28% 58%,
+      rgba(255, 255, 255, 0.08) 58% 70%,
+      transparent 70%
+    ),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 22px),
+    linear-gradient(#6c8aa6, #3d4d60);
+}
+.street-building.bldg-hq {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(227, 178, 60, 0.2) 0 1px, transparent 1px 28px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 40%, rgba(0, 0, 0, 0.3));
+}
+.street-building.bldg-venue {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 18px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 40%, rgba(0, 0, 0, 0.22));
+}
+.street-building.bldg-warehouse {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 3px, rgba(255, 255, 255, 0.07) 3px 6px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 40%, rgba(0, 0, 0, 0.2));
+}
+/* A stone plinth at street level. */
+.street-building:not(.plot)::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 0;
+  height: 8px;
+  background: linear-gradient(#8e877b, #6b655c);
+  border-top: 2px solid rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* The street: a sidewalk with its joints and a gold curb, then the road. */
+.scene.street-scene .ground {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 38px) 0 0 / 100% 10px
+      no-repeat,
+    linear-gradient(#cfc7b8, #b9b0a0) 0 0 / 100% 10px no-repeat,
+    linear-gradient(#e3b23c, #a8822f) 0 10px / 100% 3px no-repeat,
+    linear-gradient(#2a2730, #1c1a22) 0 13px / 100% 100% no-repeat;
+}
+.scene.street-scene[data-time="night"] .ground {
+  filter: brightness(0.75);
+}
+
+/* Palms: a curved trunk and layered fronds. */
+.street-prop.palm {
+  width: 56px;
+  margin: 0 -24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 160' preserveAspectRatio='xMidYMax meet'%3E%3Cpath d='M27 160c-1-40 1-80 5-126h4c-4 46-5 86-4 126z' fill='%236b4528'/%3E%3Cpath d='M28 150h5M28 136h5M29 122h5M29 108h5M30 94h5M31 80h5M31 66h5M32 52h5' stroke='%23432a16' stroke-width='2'/%3E%3Cg fill='%232f5a2a'%3E%3Cpath d='M34 34C24 22 10 22 2 32c10-5 20-4 32 2z'/%3E%3Cpath d='M34 34c10-12 22-13 22-2-8-4-14-3-22 2z'/%3E%3Cpath d='M34 34c-8-14-4-28 6-32-4 10-6 20-6 32z'/%3E%3C/g%3E%3Cg fill='%233f7a36'%3E%3Cpath d='M34 34C22 30 12 38 10 48c6-8 14-12 24-14z'/%3E%3Cpath d='M34 34c12-4 20 4 22 14-6-8-12-12-22-14z'/%3E%3Cpath d='M34 34c-2-12 6-22 16-22-8 6-12 12-16 22z'/%3E%3C/g%3E%3Ccircle cx='33' cy='36' r='3' fill='%235a3a22'/%3E%3C/svg%3E")
+    bottom / contain no-repeat;
+}
+.scene.street-scene[data-time="night"] .street-prop.palm {
+  filter: brightness(0.45);
+}
+/* Street lamps, lit at night. */
+.street-prop.lamp {
+  position: relative;
+  width: 30px;
+  height: calc(var(--floor-h) * 2.6);
+  margin: 0 -12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 160' preserveAspectRatio='xMidYMax meet'%3E%3Cpath d='M13 160V20c0-6 4-10 10-10h3' fill='none' stroke='%232b2a33' stroke-width='3'/%3E%3Cpath d='M20 8h10l-2 6h-6z' fill='%232b2a33'/%3E%3Cellipse cx='25' cy='15' rx='3' ry='1.5' fill='%23ffe3a0'/%3E%3Crect x='10' y='150' width='9' height='10' fill='%232b2a33'/%3E%3C/svg%3E")
+    bottom / contain no-repeat;
+}
+.scene.street-scene[data-time="night"] .street-prop.lamp {
+  filter: drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 14px rgba(255, 217, 138, 0.6));
+}
