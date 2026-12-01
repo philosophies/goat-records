@@ -17,7 +17,7 @@ Tap people and places on the street to open their panels. The phone carries the 
 
 Stay below $0 for four weeks and the label closes.
 
-Read the [full rules](docs/rules.md) and [version history](CHANGELOG.md).
+Start with the [player guide](docs/guide.md). The [full rules](docs/rules.md) list every number; see also the [version history](CHANGELOG.md).
 
 ## Saves
 

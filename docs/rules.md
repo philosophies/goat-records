@@ -1,5 +1,7 @@
 # Game rules
 
+New players should start with the [player guide](guide.md). This page lists every rule and number, CEO and classic.
+
 Every new label is a CEO run. Saves from before 2.0 can keep their original rules or convert, with a backup of the original.
 
 ## Getting around
