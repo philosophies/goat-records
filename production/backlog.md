@@ -710,3 +710,43 @@ Done when: tests for the choice of entry, a better album replacing a weaker one 
 Files: `src/engine.js`, `src/data/touring.js`, `src/systems/touring.js`, `src/app.js`, `src/ui/clock.js`, `src/ui/phone.js`, tests
 Do: Owner decision: tours still talk about days and pay out day by day, which confuses. In CEO runs a tour runs in whole weeks: each week on the road settles with the weekly settlement (tickets, costs, energy, fame), decisions come as weekly cards, and every length, rest, boost and cut is counted in weeks. The top bar shows the week only. Classic tours are unchanged. Saves with a tour on the road convert to weeks.
 Done when: tests for a week on the road, the weekly cards and their effects, the end of a tour, converting a save, and the interface wording (no days); balance runs show tour income within reason; rules updated.
+
+## Owner decisions of 2026-11-30: fix the root causes first
+
+The owner approved a plan that deals with the causes behind recent requests before more features: a one-page spine, play checks, classic in its own build, fewer interruptions and shorter rules. Defaults accepted: platform stakes stay inside the board budget, two or three stars lost a run is right, and recording should out-earn touring after the early years.
+
+### [x] T86 · The spine
+
+Files: `design/spine.md`, `production/*`
+Do: One page that every request is checked against: three pillars, the weekly loop, what the player does and what the team does, the interruption budget and income targets by source.
+Done when: the page exists and the backlog below follows it.
+
+### [ ] T87 · Play checks and the play report
+
+Files: `tests/ceo-balance.cjs`, a new invariant suite, `src/app.js`, `src/ui/phone.js`, tests
+Do: Bot runs check every week that cash is a number, no album is stuck, the decision queue clears and no CEO text mentions days; they report each income source's share. A **Copy play report** button in Settings copies the save and the last year of events and cash.
+Done when: the checks pass on 12 seeds, a broken album trips the stuck check, and the report button has a harness.
+
+### [ ] T88 · Classic in its own build
+
+Files: `classic/`, `src/engine.js`, `src/app.js`, `src/ui/*.js`, `index.html`, `sw.js`, tests
+Do: The v1.1.0 game files live unchanged in `classic/`. A save without `s.company` opens there. The main engine and interface drop their classic paths and the day-based tour code.
+Done when: the classic fingerprint matches on the frozen copy, old saves open in it, all suites pass and the engine is much smaller.
+
+### [ ] T89 · About one stop a week
+
+Files: `src/engine.js`, `src/systems/*.js`, `src/ui/clock.js`, `src/ui/calculating.js`, `src/app.js`, tests
+Do: Routine album check-ins are handled by the team and reported in a weekly summary line; notices go to the phone feed without stopping the clock unless they need a decision; the calculating card runs about 1.5 seconds and only for big decisions.
+Done when: careful bot runs average 1.2 or fewer stopping cards a week with company value within 10%; harness for the summary and the feed.
+
+### [ ] T90 · A short player guide
+
+Files: `docs/rules.md`, `docs/reference.md`, tests
+Do: The rules become a guide of about 2,000 words; every number moves to a reference page generated from the data tables.
+Done when: a test checks the reference against the data; the guide reads in ten minutes.
+
+### [ ] T91 · New music earns its share
+
+Files: `src/data/company.js`, `src/data/catalog.js`, `src/data/touring.js`, `tests/ceo-balance.cjs`
+Do: By years 16–20 the Vault earns about two-thirds of a careful label's income and new albums and tours about a tenth, so later choices barely move the money. Rebalance to the spine's targets and make the income shares a balance check.
+Done when: careful runs meet the targets in every five-year block with no more folds or firings than now.
