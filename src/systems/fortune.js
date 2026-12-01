@@ -169,6 +169,33 @@
         if (!out.some((x) => x.name === name)) out.push({ name, delta: 0 });
       return out;
     }
+    /**
+     * The headline and reveal line for a choice (T93): the scene that follows (a story's own line, or
+     * the choice itself), then the outcome drawn with its biggest changes.
+     */
+    function outcomeStory(s, e, o, luck, changes = []) {
+      const line = e.outcomeLine || `${o.label}.`,
+        band = luck ? (D.OUTCOME_BANDS || {})[luck.tier] || "" : "",
+        top = changes
+          .filter((x) => x.delta)
+          .toSorted(
+            (a, b) => Math.abs(b.delta) * (b.money ? 0.001 : 1) - Math.abs(a.delta) * (a.money ? 0.001 : 1),
+          )
+          .slice(0, D.OUTCOME_RULES?.changes ?? 2)
+          .map(
+            (x) =>
+              `${x.name} ${x.money ? (x.delta < 0 ? "−$" : "+$") + Math.abs(x.delta) : (x.delta > 0 ? "+" : "−") + Math.abs(x.delta)}`,
+          ),
+        exits = changes
+          .filter((x) => !x.delta && /left the label|called off|tour ended/i.test(x.name))
+          .map((x) => x.name);
+      const parts = [line];
+      if (e.fellThrough) parts.push("The plan fell through.");
+      const detail = [...exits, ...top].join(", ");
+      if (band) parts.push(`${band}${detail ? ": " + detail : ""}.`);
+      else if (detail) parts.push(detail.replace(/^./, (c) => c.toUpperCase()) + ".");
+      return parts.join(" ");
+    }
     function validSave(s) {
       const x = s.company?.lastOutcome;
       return x === undefined || (!!x && typeof x.title === "string" && !!F.outcomeNames[x.tier]);
@@ -184,6 +211,7 @@
         scaleFortune: scale,
         fortuneSnapshot,
         fortuneChanges,
+        outcomeStory,
       },
     };
   }

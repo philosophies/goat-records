@@ -49,7 +49,7 @@ function outcomeReveal() {
         )
         .join("")
     : `<li class="news">Nothing changed.</li>`;
-  return `<div class="event outcome-reveal tier-${x.tier} risk-${x.risk}${x.major ? " major" : ""}"><span class="tag">${G.FORTUNE.riskNames[x.risk].toUpperCase()} CALL · THE OUTCOME</span>${x.major ? `<div class="outcome-breaking" aria-hidden="true">BREAKING</div>` : ""}${x.headline ? pressHeadline(x.headline) : ""}<h2>${esc(x.title)}</h2><p class="outcome-choice">You chose: <b>${esc(x.label)}</b></p><div class="outcome-stamp" aria-live="polite">${esc(x.name)}</div><ul class="outcome-effects">${lines}</ul><div class="actions"><button class="primary" data-action="outcomeSeen">Continue</button></div></div>`;
+  return `<div class="event outcome-reveal tier-${x.tier} risk-${x.risk}${x.major ? " major" : ""}"><span class="tag">${G.FORTUNE.riskNames[x.risk].toUpperCase()} CALL · THE OUTCOME</span>${x.major ? `<div class="outcome-breaking" aria-hidden="true">BREAKING</div>` : ""}${x.headline ? pressHeadline(x.headline) : ""}<h2>${esc(x.title)}</h2><p class="outcome-choice">You chose: <b>${esc(x.label)}</b></p><div class="outcome-stamp" aria-live="polite">${esc(x.name)}</div>${x.line ? `<p class="outcome-line">${esc(x.line)}</p>` : ""}<ul class="outcome-effects">${lines}</ul><div class="actions"><button class="primary" data-action="outcomeSeen">Continue</button></div></div>`;
 }
 
 GoatUI.pauses.push({

@@ -608,6 +608,14 @@ body[data-mentor="office"] #advance {
 .outcome-reveal .outcome-choice {
   opacity: 0.85;
 }
+/* What happened next, in the story's own words (T93). */
+.outcome-reveal .outcome-line {
+  margin: 0 auto 12px;
+  max-width: 34em;
+  color: #ece4d2;
+  font-style: italic;
+  animation: outcome-line 0.3s 0.6s ease-out both;
+}
 .outcome-stamp {
   display: inline-block;
   margin: 10px auto 14px;
