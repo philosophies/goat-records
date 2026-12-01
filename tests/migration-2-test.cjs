@@ -78,7 +78,7 @@ function browser(raw) {
     Blob,
     URL,
   });
-  loadInterface(context, { browser: true });
+  loadInterface(context);
   return { storage, element, context };
 }
 

@@ -72,7 +72,7 @@ function promoAdRow(p) {
     first = open.find((a) => a.id === promoAdPicks[p.id]) || open[0];
   return `<div class="promo-row ad"><label>Ad campaign<select id="promo-ad-${p.id}" data-promo-ad="${p.id}">${G.ADS.map(
     (a) =>
-      `<option value="${a.id}" ${a.rank > rank ? "disabled" : ""} ${a === first ? "selected" : ""}>${esc(a.name)} · ${a.rank > rank ? "rank " + a.rank : money(G.adCost(state, a))}</option>`,
+      `<option value="${a.id}" ${a.rank > rank ? "disabled" : ""} ${a === first ? "selected" : ""}>${esc(a.name)} · ${a.rank > rank ? "phase " + a.rank : money(G.adCost(state, a))}</option>`,
   ).join(
     "",
   )}</select></label><button data-action="promoAd" data-album="${p.id}" ${disable(blocked())}>Buy ad</button><small id="promo-ad-quote-${p.id}">${promoAdQuoteText(p, first.id)}</small></div>`;
@@ -122,7 +122,7 @@ function promoAdTable() {
   const rank = G.rank(state);
   return `<div class="promo-table"><table><thead><tr><th>Ad</th><th>Rank</th><th>Cost now</th><th>Effect</th></tr></thead><tbody>${G.ADS.map(
     (a) =>
-      `<tr class="${a.rank > rank ? "locked" : ""}"><th>${esc(a.name)}</th><td>${a.rank > rank ? `Locked · ${state.company ? esc(G.ladderLabel(state, a.rank)) : `rank ${a.rank} (${esc(G.RANKS[a.rank - 1].name)})`}` : `${state.company ? "Phase" : "Rank"} ${a.rank} ✓`}</td><td>${money(G.adCost(state, a))}</td><td>${promoAdLabel(a)}</td></tr>`,
+      `<tr class="${a.rank > rank ? "locked" : ""}"><th>${esc(a.name)}</th><td>${a.rank > rank ? `Locked · ${esc(G.ladderLabel(state, a.rank))}` : `Phase ${a.rank} ✓`}</td><td>${money(G.adCost(state, a))}</td><td>${promoAdLabel(a)}</td></tr>`,
   ).join(
     "",
   )}</tbody></table></div><p class="muted">Ads are for released albums still in their earning run, one at a time per album. The boost starts with the next weekly settlement. Prices rise with label fame. An ad pays back when the album is already selling well; on a slow seller it mostly buys chart attention.</p>`;

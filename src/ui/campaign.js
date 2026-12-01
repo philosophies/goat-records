@@ -58,10 +58,10 @@ function endingText(review) {
 }
 // CEO runs call New Game+ points prestige, so they are not confused with the hall of fame's perks.
 function pointsWord() {
-  return state.company ? "prestige points" : "legacy points";
+  return "prestige points";
 }
 function bonusesWord() {
-  return state.company ? "prestige bonuses" : "legacy bonuses";
+  return "prestige bonuses";
 }
 function campaignBanner() {
   if (state.finished) {
@@ -135,7 +135,7 @@ function campaignScreen() {
     )
     .join("");
   const legacy = st.legacy.length
-    ? `<p class="muted">${state.company ? "Prestige bonuses" : "Legacy bonuses"} this run: ${st.legacy.map((b) => esc(b.name)).join(", ")}.${st.bank ? ` ${st.bank} ${pointsWord()} banked.` : ""}</p>`
+    ? `<p class="muted">Prestige bonuses this run: ${st.legacy.map((b) => esc(b.name)).join(", ")}.${st.bank ? ` ${st.bank} ${pointsWord()} banked.` : ""}</p>`
     : "";
   const history = st.history.length
     ? `<h3>Earlier runs</h3><ul class="campaign-history">${st.history.map((h) => `<li>Run ${h.run} · ${h.score.toLocaleString("en-US")} points · ${campaignStars(h.stars)} · ${h.ending === "fired" ? "fired" : h.bankrupt ? "out of cash" : h.years + " years"}</li>`).join("")}</ul>`

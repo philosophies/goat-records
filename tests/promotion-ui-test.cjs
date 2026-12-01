@@ -31,7 +31,7 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
 const run = (code) => vm.runInContext(code, context);
 const saved = () => JSON.parse(stored);
 function click(data) {
@@ -43,7 +43,7 @@ const screen = () => element("content").innerHTML;
 assert.match(screen(), /HOW HEAT WORKS/);
 assert.match(screen(), /Nobody is on fire yet/);
 assert.match(screen(), /Street posters/);
-assert.match(screen(), /Locked · rank 6/);
+assert.match(screen(), /Locked · phase 6/);
 assert.match(screen(), /×1\.60/, "the promotion cap is spelled out");
 assert.doesNotMatch(element("hud").innerHTML, /on fire/, "no heat chip while nobody is hot");
 
@@ -51,7 +51,7 @@ assert.doesNotMatch(element("hud").innerHTML, /on fire/, "no heat chip while nob
 click({ tab: "scout" });
 click({ action: "sign", id: saved().candidates[0].id });
 run(
-  `Object.assign(state.artists[0], { talent: 80, inspiration: 90, energy: 100 }); state.cash = 500000; save();`,
+  `Object.assign(state.artists[0], { talent: 80, inspiration: 90, energy: 100, tier: "superstar" }); state.cash = 500000; save();`,
 );
 run(`G.record(state, { artistId: state.artists[0].id, boothId: 0, genre: state.artists[0].genre,
   audience: state.artists[0].audience, budget: 8000, themes: ["Summer"] }); save(); render();`);

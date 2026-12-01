@@ -88,10 +88,4 @@ assert.match(element("content").innerHTML, /data-action="starter" data-on="yes">
 click({ action: "starter", on: "yes" });
 assert.equal(run("state.company.onboarding.on"), true);
 
-// Classic saves never show a party.
-run(`state = G.create(5, { ceo: false }); render();`);
-assert.doesNotMatch(
-  run("typeof GoatParty !== 'undefined' ? GoatParty.block({ released: false }) : ''"),
-  /party/,
-);
 console.log("PASS listening party harness");

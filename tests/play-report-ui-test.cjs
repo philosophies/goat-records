@@ -74,8 +74,5 @@ setTimeout(() => {
   assert.match(downloaded[1], /^goat-records-report-week-\d+\.txt$/);
   assert.match(downloaded[0], /^Goat Records play report/);
 
-  // Classic runs have no report button.
-  run(`state = G.create(88, { ceo: false }); render();`);
-  assert.doesNotMatch(run("phoneSettings()"), /playReport/);
   console.log("Play report: Settings copies a summary of the run, or downloads it without a clipboard.");
 }, 0);

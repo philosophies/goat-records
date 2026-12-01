@@ -146,9 +146,6 @@ test("saves keep the stake; older saves and classic runs load without one", () =
   const bad = JSON.parse(JSON.stringify(s));
   bad.company.platform.level = 99;
   assert.equal(G.validSystemsSave(bad), false);
-  const classic = G.create(74, { ceo: false });
-  assert.equal(G.platformInfo(classic), null);
-  assert.throws(() => G.buyPlatformStake(classic), /part of a CEO run/);
 });
 
 console.log(`\n${count} platform tests passed.`);

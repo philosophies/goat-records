@@ -56,10 +56,6 @@ test("each era's multipliers come from its table; classic runs have none", () =>
     for (const k of ["sales", "singles", "touring", "licensing", "catalog", "marketing"])
       assert.equal(G.eraFactor(s, k), era[k], `${era.id} ${k}`);
   }
-  const c = G.create(61, { ceo: false });
-  assert.equal(c.company, undefined);
-  assert.equal(G.eraFactor(c, "sales"), 1);
-  assert.equal(G.currentEra(c), null);
 });
 
 test("a change is announced 13 weeks ahead, with a choice to invest early, and noticed when it comes", () => {

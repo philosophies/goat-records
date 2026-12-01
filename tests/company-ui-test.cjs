@@ -1,5 +1,5 @@
 // DOM harness for company phases (CEO runs): the top bar chip, the Company panel in the office,
-// the phase-up card, and nothing at all in a classic run.
+// and the phase-up card.
 const vm = require("node:vm"),
   assert = require("node:assert/strict");
 const elements = new Map(),
@@ -31,7 +31,7 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
 const run = (code) => vm.runInContext(code, context);
 const saved = () => JSON.parse(stored);
 function click(data) {
@@ -39,11 +39,6 @@ function click(data) {
 }
 
 const html = (id) => element(id).innerHTML;
-
-// A classic run shows no company chip or panel.
-assert.doesNotMatch(html("hud"), /company-chip/);
-click({ tab: "office" });
-assert.doesNotMatch(html("content"), /sec-company/);
 
 // Start a CEO run.
 // Story beats are tested on their own; keep them out of this harness.
@@ -104,5 +99,5 @@ click({ action: "renameLabel" });
 assert.equal(saved().labelName, "Velvet Throne", "an empty name is refused");
 
 console.log(
-  "PASS company interface harness: label renaming in the office, phase chip, Company panel and office section, phase-up card, classic runs untouched",
+  "PASS company interface harness: label renaming in the office, phase chip, Company panel and office section, phase-up card, untouched",
 );

@@ -51,10 +51,6 @@ assert.match(all(), /COMPANY GROWTH<\/span><h2>Phase 2 · Storefront<\/h2>/);
 assert.doesNotMatch(all(), /Continue · 2 milestones/, "only stopping notices are counted");
 
 // Classic runs keep every notice.
-run(
-  `state = G.create(90, { ceo: false }); state.notifications = [{ id: 1, kind: "chart", title: "Top 300", body: "x", week: 1 }]; render();`,
-);
-assert.equal(run("JSON.stringify(clockReasons(state))"), '["chart milestone"]');
 console.log(
   "Routine interface harness: quiet notices let the clock run; the ones that matter still stop it.",
 );

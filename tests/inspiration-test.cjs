@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
 let count = 0;
@@ -7,7 +8,7 @@ function test(name, fn) {
   console.log("PASS " + name);
 }
 function label(seed = 1) {
-  const s = G.create(seed, { ceo: false });
+  const s = quiet(seed);
   s.cash = 1000000;
   G.sign(s, s.candidates[0].id, 5);
   s.artists[0].age = "Adult";
@@ -110,20 +111,6 @@ test("Recovery uses weeks, stops during recording, and caps at 100", () => {
   }
   assert.equal(a.inspiration, 30);
   assert.equal(G.inspirationInfo(a).canRecord, true);
-});
-test("Tour inspiration recovers once per seven resolved days rather than each day", () => {
-  const s = label(),
-    a = s.artists[0],
-    p = finish(s, begin(s));
-  p.gross = 20000;
-  a.energy = 100;
-  G.startTour(s, { albumId: p.id, scale: "regional", mode: "solo" });
-  for (let day = 0; day < 7; day++) {
-    G.advanceTourDay(s);
-    clear(s);
-    assert.equal(a.inspiration, day < 6 ? 0 : 5);
-  }
-  assert.equal(G.inspirationInfo(a).canRecord, false);
 });
 test("Migration preserves legacy project ratings and existing inspiration across repeated loads", () => {
   const s = label(),

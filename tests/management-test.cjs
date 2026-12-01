@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
 let count = 0;
@@ -32,7 +33,7 @@ function step(s) {
   G.advance(s);
 }
 function ready(seed = 24, term = 3) {
-  const s = G.migrate(G.create(seed, { ceo: false }));
+  const s = G.migrate(quiet(seed));
   G.sign(s, s.candidates[0].id, term);
   const a = s.artists[0];
   a.talent = 90;
@@ -55,8 +56,10 @@ test("Paid scouting charges once, replaces the list, and improves statistical ou
     localFans = 0,
     nationalFans = 0;
   for (let seed = 1; seed <= 60; seed++) {
-    const s = G.create(seed, { ceo: false }),
-      copy = JSON.parse(JSON.stringify(s)),
+    const s = quiet(seed, { phase: 6 });
+    // The generated prospects: every authored cast member is already taken (cast-test covers them).
+    s.company.cast = { ...(s.company.cast || {}), used: G.CAST_ARTISTS.map((x) => x.id) };
+    const copy = JSON.parse(JSON.stringify(s)),
       cash = s.cash,
       ids = s.candidates.map((a) => a.id);
     G.paidScout(s, 0);
@@ -75,7 +78,7 @@ test("Paid scouting charges once, replaces the list, and improves statistical ou
   assert.ok(nationalFans > localFans * 2);
 });
 test("Failed scouting and recruitment preserve cash, candidates and RNG state", () => {
-  const s = G.create(4, { ceo: false });
+  const s = quiet(4, { phase: 6 });
   s.cash = 0;
   const before = JSON.stringify(s);
   assert.throws(() => G.paidScout(s, 2), /cash/);
@@ -83,7 +86,7 @@ test("Failed scouting and recruitment preserve cash, candidates and RNG state", 
   assert.equal(JSON.stringify(s), before);
 });
 test("Recruitment refreshes one role and a chosen candidate controls expertise and salary", () => {
-  const s = G.create(8, { ceo: false }),
+  const s = quiet(8),
     oldProducer = s.staffCandidates.Producer.map((c) => c.id),
     marketing = JSON.stringify(s.staffCandidates.Marketing);
   G.recruitmentDrive(s, "Producer", 2);
@@ -105,7 +108,7 @@ test("Recruitment refreshes one role and a chosen candidate controls expertise a
   assert.equal(G.upkeep(s), 100);
 });
 test("Contract price and royalties vary by term; stat growth raises market value", () => {
-  const s = G.create(2, { ceo: false }),
+  const s = quiet(2),
     a = s.candidates[0],
     q1 = G.contractQuote(s, a, 1),
     q3 = G.contractQuote(s, a, 3),
@@ -155,7 +158,7 @@ test("Weekly income deducts contract royalties and continues after the artist le
   assert.equal(p.total, p.gross - p.royalties - p.distributionFees);
 });
 test("Development has a three-week cooldown, rising costs and a real growth ceiling", () => {
-  const s = G.create(7, { ceo: false });
+  const s = quiet(7);
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0],
     t = G.trainingInfo(s, a),
@@ -182,82 +185,24 @@ test("Weekly charts rank player sales, pay milestones once, and retain rivals ac
   assert.equal(s.charts.entries[0].id, p.id);
   assert.equal(p.chart.best, 1);
   assert.deepEqual(p.chart.milestones, [300, 100, 40, 20, 10, 5, 1]);
-  assert.ok(s.notifications[0].title.includes("NUMBER ONE"));
-  const n = s.notifications[0];
-  G.acknowledgeMilestone(s, n.id);
+  // A chart milestone needs no answer, so in a CEO run it is a headline (T89).
+  assert.ok(s.news.some((n) => n.includes("NUMBER ONE")));
+  const firsts = s.news.filter((n) => n.includes("NUMBER ONE")).length;
   let copy = JSON.parse(JSON.stringify(s));
   G.migrate(copy);
   while (copy.event) G.choose(copy, 2);
   G.advance(copy);
-  assert.equal(copy.notifications.length, 0);
-  assert.equal(copy.charts.rivals.length, 320);
+  // The milestone is not paid again: no new chart notice or headline (achievements may still arrive).
+  assert.equal(copy.notifications.filter((n) => n.kind === "chart").length, 0);
+  assert.equal(copy.news.filter((n) => n.includes("NUMBER ONE")).length, firsts);
+  // The market's 320 rival albums are kept; a CEO run's rival labels chart their own releases on top.
+  const labels = new Set(copy.company.rivals.map((r) => r.id));
+  assert.equal(copy.charts.rivals.filter((r) => !labels.has(r.companyId)).length, 320);
   assert.equal(copy.albums[0].chart.milestones.length, 7);
   assert.ok(G.validManagementSave(copy));
 });
-test("Campaign quarter checkpoints produce interactive sales and fame effects", () => {
-  const { s, a, p } = released(14);
-  p.age = 2;
-  G.advance(s);
-  assert.equal(s.event.album, p.id);
-  assert.match(s.event.title, /quarter 1/);
-  const fame = a.fame,
-    rep = s.reputation;
-  G.choose(s, 0);
-  assert.equal(a.fame, fame + 5);
-  assert.equal(s.reputation, rep + 2);
-  assert.equal(p.boosts[0].mult, 1.3);
-  assert.equal(p.boosts[0].start, s.week + 1);
-  assert.ok(p.eventsSeen.includes(3));
-});
-test("Calendar-quarter events and campaign events queue rather than overwrite each other", () => {
-  const { s, p } = released(15);
-  s.week = 12;
-  p.age = 2;
-  G.advance(s);
-  assert.equal(s.week, 13);
-  assert.equal(s.event.album, p.id);
-  assert.match(s.event.title, /quarter 1/);
-  assert.ok(s.eventQueue.some((e) => e.title === "Quarterly industry spotlight"));
-  G.choose(s, 2);
-  assert.equal(s.event.title, "Quarterly industry spotlight");
-  G.choose(s, 2);
-  assert.equal(s.event, null);
-});
-test("Album extension adds earning weeks, costs cash, and caps at 18", () => {
-  const { s, p } = released(16);
-  p.age = 8;
-  G.advance(s);
-  while (s.event && !s.event.title.includes("quarter 3")) G.choose(s, 2);
-  const cash = s.cash;
-  G.choose(s, 0);
-  assert.equal(p.salesWeeks, 15);
-  assert.equal(cash - s.cash, 2000);
-  while (s.event) G.choose(s, 2);
-  p.age = 11;
-  G.advance(s);
-  while (s.event && !s.event.title.includes("quarter 4")) G.choose(s, 2);
-  G.choose(s, 0);
-  assert.equal(p.salesWeeks, 18);
-  while (s.event) G.choose(s, 2);
-  const total = p.total;
-  p.age = 12;
-  G.advance(s);
-  assert.ok(p.total > total);
-});
-test("An extension at the cap is rejected without charging or consuming the event", () => {
-  const { s, p } = released(17);
-  p.age = 11;
-  p.salesWeeks = 18;
-  G.advance(s);
-  while (s.event && !s.event.title.includes("quarter 4")) G.choose(s, 2);
-  const before = JSON.stringify(s);
-  assert.equal(G.eventOptionAvailable(s, s.event.options[0]), false);
-  assert.throws(() => G.choose(s, 0), /limit/);
-  assert.equal(JSON.stringify(s), before);
-  G.choose(s, 2);
-});
 test("Legacy migration preserves existing cash, roster stats and catalog totals", () => {
-  const s = G.create(6, { ceo: false });
+  const s = quiet(6);
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
   delete a.contract;

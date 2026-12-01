@@ -10,15 +10,6 @@ function test(name, fn) {
 const { PHASES } = G;
 const roundTrip = (s) => JSON.parse(JSON.stringify(s));
 
-test("A classic run has no company and keeps the 1.1 start", () => {
-  const s = G.create(7, { ceo: false });
-  assert.equal(s.company, undefined);
-  assert.equal(s.ceoMode, undefined);
-  assert.equal(G.companyPhase(s), null);
-  assert.equal(s.cash, G.create(7, { ceo: false }).cash);
-  assert.ok(s.cash > PHASES[0].startCash, "classic runs keep their larger starting cash");
-});
-
 test("New runs default to the CEO home studio with $2,000", () => {
   const s = G.create(7, { labelName: "Goat Records" });
   assert.equal(s.ceoMode, true);
@@ -58,8 +49,8 @@ test("Phases are numbered 1-6 with goals that only grow", () => {
   for (const p of PHASES) assert.ok(G.REACHES.includes(p.reach), p.name);
 });
 
-test("CEO and classic saves pass the load checks after a round trip", () => {
-  for (const s of [G.create(3, { ceo: false }), G.create(3, { ceo: true })]) {
+test("CEO saves pass the load checks after a round trip", () => {
+  for (const s of [G.create(3, { ceo: true })]) {
     const copy = roundTrip(s);
     assert.equal(G.validSystemsSave(copy), true);
     G.migrate(copy);
@@ -141,7 +132,6 @@ test("Phase progress lists the next phase's goals with what the label has", () =
   );
   assert.equal(pr.met, false);
   assert.equal(pr.goals.find((g) => g.key === "hits").met, true, "phase 2 needs no hits");
-  assert.equal(G.phaseProgress(G.create(21, { ceo: false })), null, "classic runs have no phase progress");
 });
 
 test("Revenue counts the last 52 weeks of income and ignores losses", () => {
@@ -203,13 +193,6 @@ test("The last phase has no next goals", () => {
   assert.equal(s.company.phase, PHASES.length);
 });
 
-test("A classic run never changes phase", () => {
-  const s = G.create(21, { ceo: false });
-  readyForPhase2(s);
-  week(s);
-  assert.equal(s.company, undefined);
-});
-
 test("A home studio only finds local talent, over 200 searches", () => {
   const s = ceo(31),
     lim = G.REACH_SCOUTING.local;
@@ -266,28 +249,8 @@ test("Prospects from events stay within the label's reach", () => {
   for (const a of s.candidates) assert.ok(a.talent <= G.REACH_SCOUTING.local.talentMax);
 });
 
-test("Classic scouting is unchanged: no reach tags, no caps, no locks", () => {
-  const s = G.create(35, { ceo: false });
-  s.cash = 10 ** 7;
-  assert.equal(G.scoutLimits(s), null);
-  assert.equal(G.scoutLocked(s, 2), "");
-  let top = 0;
-  for (let i = 0; i < 50; i++) {
-    G.paidScout(s, 2);
-    top = Math.max(top, ...s.candidates.map((a) => a.talent));
-    assert.ok(s.candidates.every((a) => a.reach === undefined));
-  }
-  assert.ok(top > G.REACH_SCOUTING.local.talentMax);
-  assert.deepEqual(
-    G.create(35, { ceo: false }).candidates,
-    G.create(35, { ceo: false }).candidates,
-    "same seed, same prospects",
-  );
-});
-
 test("A label is Goat Records unless named, and a new run can be named for free", () => {
-  assert.equal(G.labelName(G.create(51, { ceo: false })), "Goat Records");
-  assert.equal(G.create(51, { ceo: false }).labelName, undefined, "classic saves gain no name field");
+  assert.equal(G.labelName(G.create(51)), "Goat Records");
   const s = G.create(51, { ceo: true, labelName: "  Dynasty   Sound " });
   assert.equal(G.labelName(s), "Dynasty Sound");
   assert.equal(s.fame, 0);
@@ -331,7 +294,7 @@ test("The label's name appears on its chart entries", () => {
 });
 
 test("Renaming costs fame, is logged and checks the name", () => {
-  const s = G.create(53, { ceo: false });
+  const s = G.create(53, { ceo: true });
   s.fame = 100;
   G.renameLabel(s, "Gold Standard");
   assert.equal(G.labelName(s), "Gold Standard");
@@ -387,7 +350,6 @@ test("Buildings open by phase, cost money and are bought once", () => {
     s.company.buildings.some((b) => b.id === "studio"),
     false,
   );
-  assert.throws(() => G.buyBuilding(G.create(62, { ceo: false }), "storefront"), /CEO run/);
 });
 
 test("Floors take only their building's types, up to its height, each facility once", () => {
@@ -533,11 +495,6 @@ test("Floors above each other, or side by side next door, pair up", () => {
   );
 });
 
-test("A classic run still reads its lot tiles", () => {
-  const s = G.create(73, { ceo: false });
-  assert.equal(G.facilitiesOf(s), s.hq.facilities);
-});
-
 test("Each company revenue stream opens in its specified phase", () => {
   const s = ceo(74);
   s.cash = 100000;
@@ -598,11 +555,6 @@ test("Weekly settlement itemizes company income and growing costs without chargi
   assert.deepEqual(row.companyCosts, costs);
   assert.equal(row.otherIncome, totalIncome);
   assert.equal(row.cashChange, totalIncome - overhead);
-
-  const classic = G.create(76, { ceo: false });
-  G.advance(classic);
-  assert.equal(classic.financeHistory.at(-1).companyRevenue, undefined);
-  assert.equal(classic.financeHistory.at(-1).companyCosts, undefined);
 });
 
 test("Company value uses trailing revenue, growth, hit rate, catalog, cash, debt and market mood", () => {
@@ -629,7 +581,6 @@ test("Company value uses trailing revenue, growth, hit rate, catalog, cash, debt
     platform: 0,
     debt: 600,
   });
-  assert.equal(G.companyValuation(G.create(77, { ceo: false })), null);
 });
 
 test("Funding updates share ownership and older CEO saves derive it from existing ownership", () => {
@@ -841,13 +792,6 @@ test("a low reputation recovers a point a month in CEO runs, up to 40; classic r
   s.reputation = R.below;
   for (let i = 0; i < R.every; i++) settle();
   assert.equal(s.reputation, R.below, "no recovery at 40 or above");
-  const c = G.create(70, { ceo: false });
-  c.reputation = 10;
-  for (let i = 0; i < 8; i++) {
-    while (c.event) G.choose(c, c.event.options.length - 1);
-    G.advance(c);
-  }
-  assert.ok(c.reputation <= 10 + 4, "classic runs do not recover this way");
 });
 
 console.log(`${count} company tests passed.`);

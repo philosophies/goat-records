@@ -103,10 +103,4 @@ test("the ceremony judges the automatic entry", () => {
   );
 });
 
-test("classic runs still enter by hand", () => {
-  const s = G.create(84, { ceo: false });
-  assert.equal(G.autoEnterAwards(s), undefined);
-  assert.deepEqual(s.awardPrograms[G.operatingYear(s.week)]?.entries || {}, {});
-});
-
 console.log(`${count} automatic award tests passed`);

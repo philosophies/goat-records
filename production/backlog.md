@@ -727,12 +727,12 @@ Files: `tests/ceo-balance.cjs`, a new invariant suite, `src/app.js`, `src/ui/pho
 Do: Bot runs check every week that cash is a number, no album is stuck, the decision queue clears and no CEO text mentions days; they report each income source's share. A **Copy play report** button in Settings copies the save and the last year of events and cash.
 Done when: the checks pass on 12 seeds, a broken album trips the stuck check, and the report button has a harness.
 
-### [~] T88 · Classic in its own build
+### [x] T88 · Classic in its own build
 
 Files: `classic/`, `src/engine.js`, `src/app.js`, `src/ui/*.js`, `index.html`, `sw.js`, tests
 Do: The v1.1.0 game files live unchanged in `classic/`. A save without `s.company` opens there. The main engine and interface drop their classic paths and the day-based tour code.
 Done when: the classic fingerprint matches on the frozen copy, old saves open in it, all suites pass and the engine is much smaller.
-Note: the frozen build, the hand-off and its checks are done. Removing the classic paths from the engine and interface comes after T89–T91, which change more for players; the play checks already catch day counts in CEO text meanwhile.
+Note: the main engine no longer creates or plays classic labels: day-by-day tours, the 1.x industry events, the classic tour card, lot and rank screens are gone (engine 4,109 → 3,056 lines). It still reads classic saves so they can convert. Suites for shared rules run on CEO labels; classic-only suites live on as the 1.1 suites in `classic/tests`.
 
 ### [x] T89 · About one stop a week
 
@@ -752,3 +752,23 @@ Note: the guide is `docs/guide.md` (about 1,650 words) and a test checks its len
 Files: `src/data/company.js`, `src/data/catalog.js`, `src/data/touring.js`, `tests/ceo-balance.cjs`
 Do: By years 16–20 the Vault earns about two-thirds of a careful label's income and new albums and tours about a tenth, so later choices barely move the money. Rebalance to the spine's targets and make the income shares a balance check.
 Done when: careful runs meet the targets in every five-year block with no more folds or firings than now.
+
+## Owner requests of 2026-12-01
+
+### [ ] T92 · Weekly revenue on the top bar
+
+Files: `src/app.js`, `src/ui/report.js`, `src/systems/catalog.js`, tests
+Do: Show last week's revenue beside the overhead and cash, with its parts on hover; fix the play report's album earnings (it read the wrong field) and put thousands separators in money headlines.
+Done when: the top bar shows revenue for the week just settled, a harness checks it, and the report lists each album's label earnings.
+
+### [ ] T93 · Outcome storylines
+
+Files: `src/data/*.js`, `src/systems/stories.js`, `src/systems/fortune.js`, `src/engine.js`, `src/ui/fortune.js`, tests
+Do: After a choice, the reveal and the news tell what happened next in the card's own story, in a line that fits the outcome drawn; one headline per choice instead of two.
+Done when: every story and company card choice has its outcome lines, a test checks each card has them and that a choice logs one headline.
+
+### [ ] T94 · Drama and retention review
+
+Files: `design/drama-review.md`
+Do: Review the play report and the game's drama for what keeps a player going, with the fixes recommended.
+Done when: the owner has the review and its proposed tasks.

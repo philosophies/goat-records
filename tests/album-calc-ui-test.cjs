@@ -98,8 +98,4 @@ assert.ok(!run("GoatClock.blockers").includes("calculating"));
 run("stopCalculating(false)");
 
 // Classic forms keep the genre choice and show results at once.
-run(
-  `state = G.create(83, { ceo: false }); state.cash = 1e6; G.sign(state, state.candidates[0].id, 3); render();`,
-);
-assert.match(run("albumFormCard()"), /<label>Genre<select id="genre">/);
 console.log("Album form and calculating harness passed.");

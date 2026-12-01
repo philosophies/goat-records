@@ -1,3 +1,4 @@
+const quiet = require("./quiet-label.cjs");
 // Promotion: hot streaks, lead singles and ad campaigns.
 const assert = require("node:assert/strict"),
   G = require("../src/engine.js");
@@ -11,11 +12,19 @@ const P = G.systems.find((x) => x.name === "promotion");
 const { HEAT, SINGLE, ADS, PROMOTION_CAP } = G;
 
 function label(seed = 11) {
-  const s = G.create(seed, { ceo: false });
+  const s = quiet(seed);
   s.cash = 1000000;
   G.sign(s, s.candidates[0].id);
   const a = s.artists[0];
-  Object.assign(a, { genre: "Pop", audience: "Adult", talent: 70, energy: 100, inspiration: 80 });
+  // A superstar, so the artist's tier never caps the budgets and ads under test.
+  Object.assign(a, {
+    genre: "Pop",
+    audience: "Adult",
+    talent: 70,
+    energy: 100,
+    inspiration: 80,
+    tier: "superstar",
+  });
   return { s, a };
 }
 function clear(s) {
@@ -231,16 +240,16 @@ test("A lead single adds Fan response and Market impact rows and a short launch 
   }
 });
 
-test("Ad types unlock with label rank", () => {
+test("Ad types unlock with the phase", () => {
   const { s, a } = label();
   const p = releasedAlbum(s, a);
   for (const ad of ADS) {
-    s.rank = ad.rank - 1 || 1;
+    s.company.phase = ad.rank - 1 || 1;
     if (ad.rank > 1) {
       assert.equal(G.adQuote(s, p.id, ad.id).locked, true);
-      assert.throws(() => G.buyAd(s, p.id, ad.id), /Reach label rank/);
+      assert.throws(() => G.buyAd(s, p.id, ad.id), /Reach phase/);
     }
-    s.rank = ad.rank;
+    s.company.phase = ad.rank;
     assert.equal(G.adQuote(s, p.id, ad.id).available, true);
   }
   assert.throws(() => G.buyAd(s, p.id, "blimp"), /Unknown ad type/);
@@ -258,7 +267,7 @@ test("Ad cost rises with label fame", () => {
 
 test("One active ad per album, effects on purchase, and the boost starts next week", () => {
   const { s, a } = label();
-  s.rank = 6;
+  s.company.phase = 6;
   const p = releasedAlbum(s, a),
     q = G.adQuote(s, p.id, "tv"),
     cash = s.cash,
@@ -296,7 +305,7 @@ test("Ads expire at the end of their weeks and are limited to the earning run", 
 
 test("Heat, single and ad stack to the promotion cap", () => {
   const { s, a } = label();
-  s.rank = 6;
+  s.company.phase = 6;
   const p = releasedAlbum(s, a);
   s.promotion.singles[p.id] = {
     albumId: p.id,

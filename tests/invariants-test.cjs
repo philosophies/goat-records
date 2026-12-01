@@ -103,10 +103,6 @@ const weeks = (s, check, n) => {
   assert.match(check(s).join(), /a headline counts days/);
   // Each headline is checked once, not every week after.
   assert.deepEqual(check(s), []);
-  // Classic runs still count days.
-  const c = G.create(92, { ceo: false });
-  c.notifications = [{ id: 1, title: "Tour", body: "3 days left" }];
-  assert.deepEqual(tracker()(c), []);
 }
 
 console.log(

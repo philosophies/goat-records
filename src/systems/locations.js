@@ -96,7 +96,7 @@
           nextXp: level < LOCATION_LEVELS.max ? next : null,
           rentNow: locationRent(s, loc.id),
           locked: labelRank(s) < loc.rank,
-          rankName: s.company ? D.PHASES[loc.rank - 1]?.name || "" : rankName(loc.rank),
+          rankName: D.PHASES[loc.rank - 1]?.name || "",
           stats: st,
           themeKnown: !!st,
           booked: bookedBy(s, loc.id),

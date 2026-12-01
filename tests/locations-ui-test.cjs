@@ -30,7 +30,12 @@ const context = vm.createContext({
   Blob,
   URL,
 });
-require("./load-interface.cjs")(context, { classic: true });
+require("./load-interface.cjs")(context);
+// No starter checklist or mentor: this harness reads full prices.
+vm.runInContext(
+  "G.setStarter(state, false); G.setMentor(state, false); state.cash = 500000; save(); render();",
+  context,
+);
 const saved = () => JSON.parse(stored),
   html = () => element("content").innerHTML;
 function click(data) {
@@ -48,7 +53,7 @@ assert.doesNotMatch(element("lotTown").innerHTML, /data-tab="location:barn"/);
 assert.match(html(), /data-tab="location:barn">Barn Loft <small>\$600 rent/);
 assert.match(html(), /Recording locations/);
 for (const l of vm.runInContext("G.LOCATIONS", context)) assert.ok(html().includes(l.name), l.name);
-assert.match(html(), /Locked · rank 2/);
+assert.match(html(), /Locked · phase 2/);
 click({ tab: "location:barn" });
 assert.match(html(), /Signature theme: <b>\?<\/b>/);
 assert.ok(!html().includes("Working Class"), "signature theme hidden before the first visit");
@@ -63,7 +68,7 @@ click({ action: "sign", id: saved().candidates[0].id });
 click({ tab: "artist:" + saved().artists[0].id + "~sec-record" });
 assert.match(html(), /Recording location<select id="albumLocation" data-album-field>/);
 assert.match(html(), /Barn Loft · \$600 rent · level 1/);
-assert.match(html(), /<option value="rooftop" disabled[^>]*>Rooftop Loft · rank 2/);
+assert.match(html(), /<option value="rooftop" disabled[^>]*>Rooftop Loft · phase 2/);
 click({ tab: "artist:" + saved().artists[0].id });
 assert.match(html(), /Paid gig<select id="gig-\d+" data-gig-artist/);
 assert.match(html(), /Play gig · about \$[\d,]+/);
@@ -80,14 +85,16 @@ const a = saved().artists[0],
 click({ action: "playGig", id: String(a.id), gig: "bar" });
 assert.equal(saved().gigs.played, 1);
 assert.equal(saved().cash, cash + saved().gigs.earned);
-assert.match(html(), /Next gig available in 2 weeks/);
+assert.match(html(), /Next gig in week \d+ \(2 weeks\)/);
 assert.match(html(), /Last gig, week 1: Bar set/);
 
 // Switching the gig select re-renders that card's quote.
 listeners.change({ target: { id: "gig-" + a.id, value: "wedding", dataset: { gigArtist: String(a.id) } } });
 assert.match(html(), /<option value="wedding" selected>Wedding/);
 
-// Record at the Barn Loft: the quote line, then the rent on the album cost.
+// Record at the Barn Loft: the quote line, then the rent on the album cost. An album is in its
+// artist's genre, so the artist is a country act.
+vm.runInContext(`state.artists.find((x) => x.id === ${a.id}).genre = "Country"; save();`, context);
 click({ tab: "artist:" + a.id + "~sec-record" });
 element("artist").value = a.id;
 element("booth").value = 0;

@@ -106,9 +106,4 @@ assert.match(
   /<h3>Testing<\/h3><button data-action="toggleOutcomes" aria-pressed="false">Show outcomes before choosing/,
 );
 
-// Classic cards show their effects as before, with no ratings.
-run(`state = G.create(79, { ceo: false }); state.event = { type: "ceo", title: "Old card", body: "x",
-  options: [{ label: "A", hint: "Morale +1.", morale: 1 }, { label: "B", hint: "Fans +9.", fans: 9 }] }; render();`);
-assert.match(html("event"), /A<small>Morale \+1\.<\/small>/);
-assert.doesNotMatch(html("event"), /risk-|Show outcomes/);
 console.log("Outcome reveal harness passed.");

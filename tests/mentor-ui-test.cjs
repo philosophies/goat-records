@@ -96,7 +96,4 @@ assert.doesNotMatch(html("milestones") + html("notices") + html("production"), /
 assert.equal(body.dataset.mentor, undefined);
 assert.match(html("notices"), /Getting started/);
 
-// A classic run has no mentor.
-run(`state = G.create(76, { ceo: false }); save(); render();`);
-assert.doesNotMatch(html("milestones") + html("notices"), /mentor/);
 console.log("Mentor interface harness passed.");

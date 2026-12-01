@@ -235,17 +235,4 @@ test("a save with a CEO tour planned in days converts to weeks", () => {
   assert.equal(z.plannedWeeks, 4);
 });
 
-test("classic tours still play a day at a time", () => {
-  const c = G.create(85, { ceo: false });
-  c.cash = 1e6;
-  G.sign(c, c.candidates[0].id, 3);
-  Object.assign(c.artists[0], { energy: 100, fame: 50, fans: 80 });
-  const { s } = label();
-  c.albums.push({ ...s.albums.find((p) => p.id === 700), tourLaunched: false, artist: c.artists[0].id });
-  const t = G.startTour(c, { albumId: 700 });
-  assert.equal(t.byWeek, undefined);
-  G.advanceTourDay(c);
-  assert.equal(t.day, 1);
-});
-
 console.log(`${count} tour week tests passed`);

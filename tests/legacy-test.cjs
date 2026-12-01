@@ -226,7 +226,6 @@ test("saves check their legacy data; classic runs have none", () => {
   const old = roundTrip(s);
   delete old.company.legacy;
   assert.ok(G.migrate(old).company.legacy);
-  assert.equal(G.create(3, { ceo: false }).company, undefined);
 });
 
 console.log(`\n${count} legacy tests passed.`);

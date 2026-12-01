@@ -24,21 +24,13 @@ test("the curve starts as the classic one and runs to 30", () => {
     assert.ok(LEVELS.xp[i] - LEVELS.xp[i - 1] > LEVELS.xp[i - 1] - LEVELS.xp[i - 2] - 1);
 });
 
-test("CEO artists use the long career; classic artists keep ten levels", () => {
+test("CEO artists use the long career", () => {
   const { a } = ceo();
   assert.equal(a.longCareer, true);
   a.xp = at(11);
   a.tier = "star";
   assert.equal(G.level(a), 11);
   assert.equal(G.levelInfo(a).max, 30);
-  const c = G.create(31, { ceo: false });
-  G.sign(c, c.candidates[0].id);
-  const b = c.artists[0];
-  b.xp = 500;
-  assert.equal(b.longCareer, undefined);
-  assert.equal(G.level(b), 10);
-  assert.equal(G.levelInfo(b).max, 10);
-  assert.equal(G.levelInfo(b).next, null);
 });
 
 test("each tier caps the level, and XP keeps counting past it", () => {

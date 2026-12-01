@@ -6,9 +6,9 @@ const { create } = require("../src/systems/events");
 const events = G.systems.find(({ name }) => name === "events");
 const roundTrip = (s) => G.migrate(JSON.parse(JSON.stringify(s)));
 
-function label(seed = 7, ceo = true) {
-  const s = G.create(seed, { ceo });
-  if (ceo) G.setFixedOutcomes(s, true); // these checks read each choice's written effects; chance is in fortune-test
+function label(seed = 7) {
+  const s = G.create(seed, { ceo: true });
+  G.setFixedOutcomes(s, true); // these checks read each choice's written effects; chance is in fortune-test
   s.cash = 100000;
   G.sign(s, s.candidates[0].id);
   s.artists[0].morale = 60;
@@ -69,7 +69,6 @@ function fixture() {
 }
 
 assert.ok(events.eligible(label(), COMPANY_EVENTS[0]));
-assert.ok(!events.eligible(label(7, false), COMPANY_EVENTS[0]));
 const eligible = fixture();
 assert.deepEqual(events.eligible(eligible, template), { artist: eligible.artists[0].id, album: 90 });
 for (const invalidate of [
@@ -213,13 +212,6 @@ assert.equal(deferred.event, null);
 assert.equal(deferred.company.deferredEvents, undefined);
 assert.equal(deferred.artists[0].morale, comparison.artists[0].morale);
 assert.equal(deferred.cash, comparison.cash);
-
-const classic = label(7, false);
-classic.week = 3;
-G.advance(classic);
-assert.ok(classic.event);
-assert.notEqual(classic.event.type, "companyEvent");
-assert.equal(classic.streams?.["company-events:draw"], undefined);
 
 function checkPack(kind, minimum) {
   const pack = COMPANY_EVENTS.filter((event) => event.kind === kind);

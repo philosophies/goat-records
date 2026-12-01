@@ -119,10 +119,4 @@ test("saves accept floors up to 10 and refuse more", () => {
   assert.equal(G.validSystemsSave(roundTrip(s)), false);
 });
 
-test("classic facilities still stop at level 3", () => {
-  const c = G.create(41, { ceo: false });
-  assert.equal(G.HQ.maxLevel, 3);
-  assert.equal(c.company, undefined);
-});
-
 console.log(`\n${count} floor level tests passed.`);

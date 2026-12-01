@@ -80,30 +80,6 @@ test("a shared tour gets a base boost, more for a famous partner and strong labe
   assert.ok(r.shared >= P.shared.base + (P.shared.tier.superstar ?? 0));
 });
 
-test("the quote forecasts with the rate, and classic tours are unchanged", () => {
-  const { s, a } = label();
-  s.albums.push({
-    id: 700,
-    artist: a.id,
-    artistName: a.name,
-    title: "Road Record",
-    released: true,
-    releaseWeek: s.week,
-    quality: 80,
-    salesWeeks: 8,
-    boosts: [],
-    chart: { best: 5 },
-  });
-  const low = G.tourQuote(s, { albumId: 700 });
-  a.fame = 95;
-  s.reputation = 95;
-  const high = G.tourQuote(s, { albumId: 700 });
-  assert.ok(high.rate.mult > low.rate.mult);
-  assert.ok(high.forecast > low.forecast);
-  const c = G.create(82, { ceo: false });
-  assert.equal(G.tourRate(c, { lead: c.candidates[0], mode: "solo" }).mult, 1);
-});
-
 test("live ticket income uses the rate of the day", () => {
   const { s, a } = label();
   const t = { id: 1, artist: a.id, artists: [a.id], mode: "solo", quality: 70, rival: null };
