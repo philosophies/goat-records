@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-12-01
 **Branch:** `main`
-**Current task:** t98-phase-3-reach merged
-**Next step:** T97: setups and payoffs
+**Current task:** t97-setups-payoffs merged
+**Next step:** T100: higher-resolution art
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

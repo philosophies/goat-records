@@ -36,7 +36,7 @@
     }
   }
   // Data files that belong to no single system (story packs).
-  const EXTRA_DATA = ["story-artists", "story-staff", "story-context", "outcomes"];
+  const EXTRA_DATA = ["story-artists", "story-staff", "story-context", "story-payoffs", "outcomes"];
   if (isNode)
     for (const n of ["core", ...SYSTEM_NAMES, ...EXTRA_DATA]) optionalRequire("./data/" + n + ".js");
   const D = root.GoatData,

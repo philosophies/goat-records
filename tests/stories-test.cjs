@@ -72,8 +72,12 @@ test("a follow-up waits for its delay, the character's gap and its own condition
   assert.ok(due);
   assert.equal(due.weight, STORY_RULES.continueWeight);
   playAndChoose(s, "first-hit", 0);
+  // Keeping the circle small comes back later (T97), then the arc ends.
+  assert.equal(run(s, "first-hit").next, "old-friends");
+  s.week += 9;
+  playAndChoose(s, "first-hit", 0);
   assert.equal(run(s, "first-hit").done, true);
-  assert.equal(G.storyLog(s, a).length, 2);
+  assert.equal(G.storyLog(s, a).length, 3);
   assert.ok(!G.storyDue(s).some((x) => x.arc.id === "first-hit"), "an arc plays once per artist");
 });
 
@@ -108,11 +112,29 @@ test("weekly play: one beat at a time, spaced by the gap, and beats do turn up",
     assert.ok([s.event, ...s.eventQueue].filter((e) => e?.type === "story").length <= 1);
   }
   assert.ok(seen >= 1, "a hit leads to a story within a year");
-  const weeks = Object.values(s.company.stories.log)
+  // A beat that follows straight on (`soon`) may come inside the gap; every other beat keeps it.
+  const soon = Object.assign(
+    {},
+    ...["stories", "story-artists", "story-staff", "story-context"].map((f) =>
+      require(`../src/data/${f}.js`),
+    ),
+  );
+  const isSoon = (x) =>
+    [...soon.ARCS, ...soon.ARTIST_ARCS, ...soon.STAFF_ARCS, ...soon.CONTEXT_ARCS]
+      .find((a) => a.id === x.arc)
+      ?.beats.some(
+        (b) =>
+          b.soon &&
+          new RegExp(
+            `^${b.title.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{\w+\\?\}/g, ".*")}$`,
+          ).test(x.title),
+      );
+  const entries = Object.values(s.company.stories.log)
     .flat()
-    .map((x) => x.week)
-    .sort((x, y) => x - y);
-  for (let i = 1; i < weeks.length; i++) assert.ok(weeks[i] - weeks[i - 1] >= STORY_RULES.gap);
+    .sort((x, y) => x.week - y.week);
+  for (let i = 1; i < entries.length; i++)
+    if (!isSoon(entries[i]))
+      assert.ok(entries[i].week - entries[i - 1].week >= STORY_RULES.gap, JSON.stringify(entries[i]));
 });
 
 test("a queued beat is dropped when its artist leaves", () => {
