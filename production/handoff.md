@@ -11,8 +11,8 @@ Task: v2.0.0 released
 
 **Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** T88 classic in its own build
-**Next step:** Build T88 from production/backlog.md, then T89 to T91. design/spine.md is the reference for every change.
+**Current task:** T89 about one stop a week
+**Next step:** Build T89, then T91, T90 and the rest of T88 (removing classic paths). design/spine.md is the reference.
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

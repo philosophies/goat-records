@@ -30,7 +30,7 @@ for (const [version, phase, seats] of cases) {
   assert.equal(G.builtFacility(converted, "writers").level, classic.hq.facilities[0].level);
   assert.equal(G.seats(converted), seats);
   assert.equal(converted.company.board?.confidence, seats ? 60 : undefined);
-  const heads = Object.values(converted.company.departments).flatMap(({ head }) => head ? [head] : []);
+  const heads = Object.values(converted.company.departments).flatMap(({ head }) => (head ? [head] : []));
   assert.equal(heads.length, classic.staff.length);
   for (const { legacyRole, name, skill, salary } of heads) {
     const employee = classic.employees[legacyRole];
@@ -53,20 +53,32 @@ function browser(raw) {
   const storage = new Map([["side-a-save-v1", raw]]);
   const elements = new Map();
   const element = (id) => {
-    if (!elements.has(id)) elements.set(id, {
-      dataset: {}, classList: { toggle() {} },
-      showModal() { this.open = true; },
-      close() { this.open = false; this.onclose?.(); },
-    });
+    if (!elements.has(id))
+      elements.set(id, {
+        dataset: {},
+        classList: { toggle() {} },
+        showModal() {
+          this.open = true;
+        },
+        close() {
+          this.open = false;
+          this.onclose?.();
+        },
+      });
     return elements.get(id);
   };
   const context = vm.createContext({
     console,
     document: { getElementById: element, querySelectorAll: () => [], addEventListener() {} },
-    localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
-    setTimeout, Blob, URL,
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+    },
+    setTimeout,
+    Blob,
+    URL,
   });
-  loadInterface(context);
+  loadInterface(context, { browser: true });
   return { storage, element, context };
 }
 
@@ -74,9 +86,25 @@ const before = readFixture("1.1.0");
 const kept = browser(before);
 assert.equal(kept.element("loadSaveDialog").open, true);
 assert.equal(kept.storage.get("side-a-save-v1"), before);
+// Classic mode opens the frozen 1.1 build with the save exactly as it was (T88).
+let opened = null;
+kept.context.location = { assign: (url) => (opened = url) };
 kept.element("keepSaveMode").onclick();
-assert.equal(JSON.parse(kept.storage.get("side-a-save-v1")).classicMode, true);
-assert.equal(browser(kept.storage.get("side-a-save-v1")).element("loadSaveDialog").open, undefined);
+assert.equal(opened, "classic/index.html");
+assert.equal(kept.storage.get("side-a-save-v1"), before, "the classic save is left as it was");
+assert.equal(kept.element("loadSaveDialog").open, false);
+// Back in the main build, the save is offered again rather than played or overwritten.
+const again = browser(kept.storage.get("side-a-save-v1"));
+assert.equal(again.element("loadSaveDialog").open, true);
+again.context.render();
+assert.equal(again.storage.get("side-a-save-v1"), before);
+// The frozen build accepts the save and plays on.
+{
+  const C = require("../classic/src/engine.js");
+  const old = C.migrate(JSON.parse(before));
+  for (const check of ["validLabelSave", "validSystemsSave", "validRoadSave", "validManagementSave"])
+    assert.ok(C[check](old), check);
+}
 
 const conversion = browser(before);
 conversion.element("convertSaveMode").onclick();
