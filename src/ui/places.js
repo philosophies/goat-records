@@ -127,9 +127,7 @@ const PLACES = {
         ["sec-campaign", "Goals", () => panelHtml("campaign")],
         ["sec-finance", "Finances", finance],
         ["sec-catalog", "Catalog", catalog],
-        ...(state.company?.delegation && state.company.phase >= G.DELEGATION.renew.phase
-          ? [["sec-delegation", "Delegation", () => panelHtml("delegation")]]
-          : []),
+        ...(state.company?.delegation ? [["sec-delegation", "Team", () => panelHtml("delegation")]] : []),
         ["sec-name", "Label name", companyNameCard],
       ]),
   },

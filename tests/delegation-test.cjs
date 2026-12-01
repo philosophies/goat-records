@@ -281,9 +281,9 @@ test("a monthly summary of every delegated step", () => {
   const { s, a } = label(6);
   G.setDelegation(s, "autopilot", { policy: "balanced" });
   for (let i = 0; i < 2 * X.summaryWeeks; i++) settle(s);
-  const n = s.notifications.filter((x) => x.kind === "delegation");
+  // The summary needs no answer, so it is a headline in the label news (T89).
+  const n = s.news.filter((x) => /Delegated this month: \d+ steps?/.test(x));
   assert.ok(n.length >= 1);
-  assert.match(n[0].title, /Delegated this month: \d+ steps?/);
   const sum = G.delegationSummary(s);
   assert.ok(sum.log.length >= sum.month.length);
   assert.deepEqual(sum.open, { renew: true, tours: true, autopilot: true, coo: true });

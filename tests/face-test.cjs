@@ -69,12 +69,17 @@ test("Superstars make news by themselves now and then", () => {
     const s = ceo(4, seed),
       a = star(s);
     for (let w = 0; w < 26; w++) {
-      const before = s.notifications.length;
       while (s.event) G.choose(s, s.event.options.length - 1);
       for (const x of [...(s.company.inbox || [])]) G.decide(s, x.id, 0);
+      const seen = new Set(s.news),
+        before = s.notifications.length;
       G.advance(s);
-      for (const n of s.notifications.slice(before))
-        if (n.title.includes(a.name)) n.title.includes("lifts") ? good++ : n.title.includes("drags") && bad++;
+      // Good news stops the clock as a notice; bad news needs no answer and arrives as a headline (T89).
+      for (const n of [
+        ...s.notifications.slice(before).map((x) => x.title),
+        ...s.news.filter((x) => !seen.has(x)),
+      ])
+        if (n.includes(a.name)) n.includes("lifts") ? good++ : n.includes("drags") && bad++;
     }
   }
   assert.ok(good > 0 && bad > 0, `both kinds of news happen (${good} good, ${bad} bad)`);

@@ -115,7 +115,8 @@ test("releases within two weeks meet in a chart battle, decided by best position
       won: true,
       feud: false,
     });
-    assert.ok(s.notifications.some((n) => n.kind === "battle" && /you win/.test(n.title)));
+    // The result needs no answer, so it is a headline rather than a stop (T89).
+    assert.ok(s.news.some((n) => /you win/.test(n)));
     assert.ok(r.strength <= strength - R.battleSwing + R.drift);
   });
 });
@@ -202,7 +203,10 @@ test("a feud lifts sales and can spill over into a scandal", () => {
   withRules([...quiet(), [R, "flare", 1]], () => G.advance(s));
   assert.equal(a.trust, Math.max(0, trust - R.flareTrust));
   assert.equal(s.company.board.scandals, scandals + 1);
-  assert.ok(s.notifications.some((n) => /spills over/.test(n.title)));
+  assert.ok(
+    s.news.some((n) => /spills over/.test(n)),
+    "a headline: it needs no answer (T89)",
+  );
 });
 
 test("from phase 3 you can bid for a rival's artist; a win puts them on your front desk", () => {

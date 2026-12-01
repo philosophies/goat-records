@@ -61,23 +61,36 @@ run(
 );
 assert.equal(run("state.albums[0].genre"), genre);
 const id = run("state.albums[0].id");
-assert.equal(run("GoatCalc.ms"), 5000, "five seconds");
+assert.equal(run("GoatCalc.ms"), 1500, "a second and a half");
 assert.match(all(), /data-action="stage"/);
-// Choosing a stage option calculates before the result shows.
+// Early stages show their result at once (T89): no calculation, the clock is not held.
 click({ action: "stage", id: String(id), option: "0" });
+assert.doesNotMatch(all(), /CALCULATING/);
+assert.match(all(), /class="decision-score"><strong>\d+\/100/);
+assert.ok(!run("GoatClock.blockers").includes("calculating"));
+// Through to the final stage, which calculates before the result shows.
+const last = run("G.STAGES.length - 1");
+for (let guard = 0; run("state.albums[0].production.stage") < last && guard < 10; guard++) {
+  if (run("!!state.albums[0].production.review")) click({ action: "continue", id: String(id) });
+  run("state.albums[0].production.cooldown = 0; render();");
+  if (run("state.albums[0].production.stage") < last) click({ action: "stage", id: String(id), option: "0" });
+}
+assert.equal(run("state.albums[0].production.stage"), last);
+if (run("!!state.albums[0].production.review")) click({ action: "continue", id: String(id) });
+run("state.albums[0].production.cooldown = 0; render();");
+click({ action: "stage", id: String(id), option: "1" });
 let page = all();
-assert.match(page, /STAGE 1 OF 5 · CALCULATING/);
+assert.match(page, new RegExp(`STAGE ${last + 1} OF ${last + 1} · CALCULATING`));
 assert.match(page, /<b id="calc-roll">··<\/b>/);
 assert.match(page, /<ul class="calc-parts"><li style="--i:0;--n:\d+">/);
 assert.doesNotMatch(page, /class="decision-score"/, "the score waits");
 assert.ok(run("GoatClock.blockers").includes("calculating"), "the clock holds");
-// When the time is up (or on Skip), the result shows.
+// When the time is up, the result shows.
 run("GoatCalc.run.until = Date.now() - 1; render();");
 assert.match(all(), /class="decision-score"><strong>\d+\/100/);
 assert.doesNotMatch(all(), /CALCULATING/);
-click({ action: "continue", id: String(id) });
-run("state.albums[0].production.cooldown = 0; render();");
-click({ action: "stage", id: String(id), option: "1" });
+// Skip shows it at once.
+run(`startCalculating(state.albums[0]); render();`);
 assert.match(all(), /CALCULATING/);
 click({ action: "calcSkip" });
 assert.match(all(), /class="decision-score"/);

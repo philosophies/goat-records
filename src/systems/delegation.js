@@ -7,7 +7,7 @@
 
   /** @param {object} core engine helpers  @param {object} D data tables */
   function create(core, D) {
-    const { DELEGATION: X, COMPANY_EVENTS } = D;
+    const { DELEGATION: X, COMPANY_EVENTS, ROUTINE: R, TOUR_WEEKS: TW } = D;
     const { log } = core;
     const api = () => core.api();
     const eventById = new Map(COMPANY_EVENTS.map((e) => [e.id, e]));
@@ -226,8 +226,56 @@
       }
       return 0;
     }
+    // ---- The team's standing policy (T89): routine cards and notices ----
+    function albumPolicy(s) {
+      const id = Dg(s)?.albumPolicy;
+      return R.albumPolicies[id] === undefined ? R.albumPolicy : id;
+    }
+    /** Sets how the team answers album check-ins: spend, balanced or thrifty. */
+    function setAlbumPolicy(s, id) {
+      core.requireAction(s);
+      if (!Dg(s)) throw Error("Only a company has a team to run its campaigns.");
+      if (R.albumPolicies[id] === undefined) throw Error("Pick spend, balanced or thrifty.");
+      Dg(s).albumPolicy = id;
+      return id;
+    }
+    /** The order the team tries a routine card's options in, or null if the card is the player's. */
+    function teamOrder(s, e) {
+      if (e.type === "album" && e.options?.length === 3) {
+        const P = R.albumPolicies[albumPolicy(s)];
+        const spare = P.reserveWeeks
+          ? s.cash - (e.options[0].cost || 0) >= P.reserveWeeks * api().upkeep(s)
+          : true;
+        return spare ? P.order : P.order.filter((i) => !e.options[i].cost);
+      }
+      const ev = e.type === "tour" && e.byWeek && TW.events.find((x) => x.id === e.eventId);
+      if (ev && Number.isInteger(ev.team))
+        return [ev.team, ...e.options.map((_, i) => i).filter((i) => i !== ev.team)];
+      return null;
+    }
+    function routine(s) {
+      const handled = [];
+      for (const e of [...s.eventQueue]) {
+        const order = teamOrder(s, e);
+        if (!order) continue;
+        const done = api().settleByTeam(s, e, order);
+        if (done)
+          handled.push(`${e.title}: ${done.o.label}${done.luck ? ` (${done.luck.name.toLowerCase()})` : ""}`);
+      }
+      if (handled.length)
+        log(
+          s,
+          `The team handled ${handled.length === 1 ? "a routine call" : handled.length + " routine calls"}: ${handled.join("; ")}.`,
+        );
+      // Notices that need no answer become headlines in the label news; the rest still stop the clock.
+      for (const n of s.notifications.filter((x) => !R.stopKinds.includes(x.kind)).reverse())
+        log(s, `${n.title}${/[.!?]$/.test(n.title) ? "" : "."} ${n.body}`);
+      s.notifications = s.notifications.filter((n) => R.stopKinds.includes(n.kind));
+    }
     function cardsQueued(s) {
-      if (Dg(s)) coo(s);
+      if (!Dg(s)) return;
+      coo(s);
+      routine(s);
     }
 
     /** Undoes a delegated step where possible: a tour not yet under way, or a junior hire. */
@@ -264,7 +312,8 @@
         (d.autopilot?.policy === null || !!X.autopilot.policies[d.autopilot?.policy]) &&
         typeof d.coo?.on === "boolean" &&
         Array.isArray(d.log) &&
-        Number.isInteger(d.nextId)
+        Number.isInteger(d.nextId) &&
+        (d.albumPolicy === undefined || R.albumPolicies[d.albumPolicy] !== undefined)
       );
     }
 
@@ -273,7 +322,17 @@
       weekly,
       cardsQueued,
       validSave,
-      api: { DELEGATION: X, renewWageLimit, setDelegation, undoDelegated, delegationSummary, cooMay },
+      api: {
+        DELEGATION: X,
+        ROUTINE: R,
+        renewWageLimit,
+        setDelegation,
+        undoDelegated,
+        delegationSummary,
+        cooMay,
+        albumPolicy,
+        setAlbumPolicy,
+      },
     };
   }
 

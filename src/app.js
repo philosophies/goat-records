@@ -657,7 +657,7 @@ function finance() {
 
 const seenMilestones = new Set();
 function milestoneBanner() {
-  const n = state.notifications[0];
+  const n = stoppingNotices(state)[0];
   if (!n) return "";
   const seen = seenMilestones.has(n.id);
   seenMilestones.add(n.id);
@@ -671,7 +671,7 @@ function milestoneBanner() {
       gossip: ["?", "OFFICE GOSSIP"],
     },
     [icon, tag] = KINDS[n.kind] || ["#" + n.rank, "CHART MILESTONE"];
-  return `<div class="chart-alert ${seen ? "seen" : ""}" role="status"><div class="chart-award">${icon}</div><div><span class="tag">WEEK ${n.week} · ${tag}</span><h2>${esc(n.title)}</h2><p>${esc(n.body)}</p></div><button data-action="ackMilestone" data-id="${n.id}">Continue${state.notifications.length > 1 ? " · " + state.notifications.length + " milestones" : ""}</button></div>`;
+  return `<div class="chart-alert ${seen ? "seen" : ""}" role="status"><div class="chart-award">${icon}</div><div><span class="tag">WEEK ${n.week} · ${tag}</span><h2>${esc(n.title)}</h2><p>${esc(n.body)}</p></div><button data-action="ackMilestone" data-id="${n.id}">Continue${stoppingNotices(state).length > 1 ? " · " + stoppingNotices(state).length + " milestones" : ""}</button></div>`;
 }
 
 function catalog() {
@@ -878,7 +878,7 @@ function render() {
     ...s.albums
       .filter((p) => !s.finished && (!p.released || p.launchReview) && !inStudioWaiting(p))
       .map((p) => `${p.id}.${p.production?.stage}.${p.production?.review}.${p.launchReview}`),
-    ...s.notifications.map((n) => n.id),
+    ...stoppingNotices(s).map((n) => n.id),
     ...inputBanners,
   ]
     .filter((x) => x !== undefined)
@@ -964,7 +964,11 @@ document.addEventListener("click", (e) => {
           break;
         case "stage":
           G.decideStage(state, id, Number(b.dataset.option));
-          startCalculating(state.albums.find((p) => p.id === id));
+          // The calculation plays for the album's final stage only (T89); reshuffles always.
+          {
+            const p = state.albums.find((x) => x.id === id);
+            if (p.production?.stage >= G.STAGES.length - 1) startCalculating(p);
+          }
           break;
         case "continue":
           G.continueProduction(state, id);

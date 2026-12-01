@@ -42,7 +42,16 @@ run(`state = G.create(63, { ceo: true }); state.cash = 1e7; G.setStarter(state, 
   state.company.phase = 2; state.company.rivalCardWeek = 1e9; state.company.stories = { arcs: [], log: {}, lastWeek: 1e9 };
   save(); render();`);
 click({ tab: "delegation" });
-assert.doesNotMatch(screen(), /sec-delegation/, "no delegation before phase 3");
+// From the start the office has a Team section (T89): album campaigns are always the team's, and
+// the delegation chores show when they open.
+assert.match(screen(), /sec-delegation/);
+assert.match(screen(), /<span class="tag">ALWAYS ON<\/span><h3>Album campaigns<\/h3>/);
+assert.match(screen(), /data-action="albumPolicy" data-policy="balanced" aria-pressed="true"/);
+assert.match(screen(), /OPENS AT PHASE 3<\/span><h3>Contract renewals/);
+click({ action: "albumPolicy", policy: "thrifty" });
+assert.equal(saved().company.delegation.albumPolicy, "thrifty");
+assert.match(screen(), /data-policy="thrifty" aria-pressed="true"/);
+click({ action: "albumPolicy", policy: "balanced" });
 
 run(
   `state.company.phase = 5; for (const id of ["ar", "marketing"]) { const pool = G.recruitExecs(state, id); G.hireHead(state, id, pool[0].id); } save(); render();`,
@@ -51,7 +60,10 @@ click({ tab: "delegation" });
 assert.match(screen(), /Contract renewals/);
 assert.match(screen(), /Department autopilot/);
 assert.match(screen(), /OPENS AT PHASE 6<\/span><h3>Chief operating officer/);
-assert.match(screen(), /Delegation handles chores, never stories, superstars or the board/);
+assert.match(
+  screen(),
+  /Your team runs the routine work\. Delegation takes on more as the company grows, never stories, superstars or the board/,
+);
 
 // Set a policy and a renewal limit.
 click({ action: "delegatePolicy", policy: "balanced" });
