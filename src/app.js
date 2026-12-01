@@ -84,13 +84,20 @@ function paintHTML(id, html) {
   $(id).innerHTML = html;
 }
 const disable = (condition) => (condition ? "disabled" : "");
+/** What a phase goal still lacks, in a few words: "9 more fame", "2 more releases", "$1,200 more revenue". */
+function goalShortfall(g) {
+  const n = Math.max(0, Math.ceil(g.need - g.have)),
+    words = { fame: ["fame", "fame"], releases: ["release", "releases"], hits: ["hit", "hits"] }[g.key];
+  if (g.key === "revenue") return `${money(n)} more revenue over 52 weeks`;
+  return words ? `${n} more ${n === 1 ? words[0] : words[1]}` : g.name.toLowerCase();
+}
 /** The goal line in a CEO run: the year of the run and what the next phase still needs. */
 function ceoGoalLine(s) {
   const year = `Year ${G.operatingYear(s.week)} of ${s.campaign?.years || 20}.`,
     p = G.phaseProgress(s);
   if (!p) return `${year} Top phase reached.`;
-  const left = p.goals.filter((g) => !g.met).map((g) => g.name.toLowerCase());
-  return `${year} Next phase: ${p.next.name} (${left.length ? "needs " + left.join("; ") : "all goals met"}).`;
+  const left = p.goals.filter((g) => !g.met).map(goalShortfall);
+  return `${year} Next phase: ${p.next.name} (${left.length ? "needs " + left.join(", ") : "all goals met"}).`;
 }
 /** Career XP toward the next level, or why there is no next level. */
 const xpText = (L) => `${L.xp}${L.next !== null ? " / " + L.next : L.capped ? " · TIER CAP" : " · MAX"}`;

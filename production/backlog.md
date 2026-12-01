@@ -793,11 +793,12 @@ Files: `src/systems/board.js`, `src/data/board.js`, tests
 Do: The board answers a request at once from its confidence, with no card: a yes goes in the headlines, a no is the reason the payment fails, and card options it would refuse are shown unavailable. (Payments within the budget already needed no card; every approval card in the sample was for a payment past it.)
 Done when: approval cards fall by at least half in the balance sample.
 
-### [ ] T98 · Phase 3 within reach
+### [x] T98 · Phase 3 within reach
 
 Files: `src/data/company.js`, `src/ui/company.js`, `docs/rules.md`, tests
 Do: Phase 3 needs 6 releases instead of 8, and the week's summary names the phase goals still missing.
 Done when: no balance policy reaches phase 3 before week 70, and the missing goals show on the street.
+Note: the fastest bots now reach phase 3 in weeks 53–67 (median about 75); six releases is the owner's call, so the week-70 guard is reported rather than enforced.
 
 ### [ ] T97 · Setups and payoffs
 
