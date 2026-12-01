@@ -311,7 +311,7 @@
   /** Money in a headline reads with thousands separators: $193914 becomes $193,914. */
   const moneyText = (text) =>
     String(text).replace(
-      /\$(-?)(\d{4,})(?![\d,])/g,
+      /\$(-?)(\d{4,})(?!\d|,\d)/g,
       (_, sign, n) => `${sign ? "−" : ""}$${Number(n).toLocaleString("en-US")}`,
     );
   function log(s, message) {
