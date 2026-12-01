@@ -9,10 +9,10 @@ Task: v2.0.0 released
 
 <!-- CHECKPOINT -->
 
-**Updated:** 2026-11-30
+**Updated:** 2026-12-01
 **Branch:** `main`
-**Current task:** t93-outcome-storylines merged
-**Next step:** T94: write the drama and retention review and wait for approval of its tasks
+**Current task:** t94-drama-review merged
+**Next step:** Wait for the owner to approve T95–T99 from design/drama-review.md, then add them to the backlog
 **Blocked on:** Nothing.
 **Files in progress:** None.
 **Open questions:** Income targets in design/spine.md are the developer’s proposal.

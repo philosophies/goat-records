@@ -767,7 +767,7 @@ Files: `src/data/*.js`, `src/systems/stories.js`, `src/systems/fortune.js`, `src
 Do: After a choice, the reveal and the news tell what happened next in the card's own story, in a line that fits the outcome drawn; one headline per choice instead of two.
 Done when: every story and company card choice has its outcome lines, a test checks each card has them and that a choice logs one headline.
 
-### [ ] T94 · Drama and retention review
+### [x] T94 · Drama and retention review
 
 Files: `design/drama-review.md`
 Do: Review the play report and the game's drama for what keeps a player going, with the fixes recommended.
