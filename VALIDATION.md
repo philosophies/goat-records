@@ -12,15 +12,16 @@ In Chromium at 1280 px and 420 px, started new CEO labels, took a bank loan in t
 
 ### CEO balance sample
 
-`node tests/ceo-balance.cjs` runs three policies with seeds 1–12. Each plays through year 20 or until dismissal or insolvency. [CEO-BALANCE.json](CEO-BALANCE.json) records each run's phase by year, ending, IPO year, score, and stars.
+`node tests/ceo-balance.cjs` runs four policies with seeds 1–12. Each plays through year 20 or until dismissal or insolvency. [CEO-BALANCE.json](CEO-BALANCE.json) records each run's phase by year, ending, IPO year, score, stars, income shares and stops a week.
 
-| Policy   | Fired | Folded | Listed by year 12 |
-| -------- | ----: | -----: | ----------------: |
-| Careful  |  0/12 |   3/12 |              4/12 |
-| Average  |  1/12 |   1/12 |              2/12 |
-| Reckless |  5/12 |   5/12 |              3/12 |
+| Policy    | Fired | Folded | Listed by year 12 | Stops a week (cards + notices) |
+| --------- | ----: | -----: | ----------------: | -----------------------------: |
+| Careful   |  0/12 |   0/12 |             12/12 |                    0.56 + 0.59 |
+| Average   |  0/12 |   0/12 |              8/12 |                    0.66 + 0.47 |
+| Reckless  | 11/12 |   1/12 |             11/12 |                    0.58 + 0.34 |
+| Delegated |  0/12 |   0/12 |             12/12 |                    0.51 + 0.61 |
 
-The careful policy builds board relationships, develops artists, and keeps a larger cash reserve. The reckless policy sells more equity and prioritizes risky decisions after losing its majority. Phase thresholds, early revenue, and board perk costs were tuned against these runs. Every week of every run also passes the play checks in `tests/invariants.cjs`.
+The careful policy builds board relationships, develops artists, and keeps a larger cash reserve. The reckless policy sells more equity and prioritizes risky decisions after losing its majority. In careful runs new music (album sales and tours) earns 53%, 44%, 41% and 39% of income in the four five-year blocks, and the Vault 3%, 11%, 24% and 30%; the run fails if any careful run leaves the income targets in `design/spine.md` or stops more than 1.2 times a week for cards. Every week of every run also passes the play checks in `tests/invariants.cjs`.
 
 ## v1.1.0 — November 17, 2026
 

@@ -45,7 +45,7 @@ Shares of a careful label's income in each five-year block:
 | Catalog (the Vault)                                   | at most 35%   |
 | Company income (sync, publishing, radio and the rest) | the remainder |
 
-After year 5, recording out-earns touring.
+After year 5, recording out-earns touring. In the weeks right after a release a tour still pays more than recording the next album, in every era; that is fine, because a tour needs a new album each time, and over a careful run albums earn about ten times what tours do.
 
 ## Defaults
 

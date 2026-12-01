@@ -564,6 +564,24 @@ test("Each company revenue stream opens in its specified phase", () => {
   assert.ok(G.companyRevenue(s).catalog > 0, "the flat line without a Vault");
 });
 
+test("Hits and the catalog count toward company income only while recent", () => {
+  const s = ceo(77);
+  s.company.phase = 6;
+  const W = G.RECENT_WEEKS;
+  s.week = 1000;
+  const hit = { released: true, age: 50, salesWeeks: 12, quality: 80, releaseWeek: s.week - W.hits };
+  s.albums.push(hit);
+  const with_ = G.companyRevenue(s);
+  assert.ok(with_.radio > 0 && with_.sync > 0, "a hit inside the window pays radio and sync");
+  hit.releaseWeek = s.week - W.hits - 1;
+  const after = G.companyRevenue(s);
+  assert.equal(after.radio, 0, "an older hit no longer counts");
+  assert.equal(after.sync, 0);
+  assert.ok(after.publishing > 0, "it still counts toward publishing");
+  hit.releaseWeek = s.week - W.catalog - 1;
+  assert.equal(G.companyRevenue(s).publishing, 0, "nor, past its window, toward publishing");
+});
+
 test("Weekly settlement itemizes company income and growing costs without charging interest twice", () => {
   const s = ceo(75);
   s.cash = 100000;

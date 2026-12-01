@@ -611,6 +611,19 @@ for (const [name, policy] of Object.entries(policies)) {
     );
   if (quick) console.log(runs);
 }
+// Income targets (design/spine.md, T91): in every five-year block of a careful 20-year run, new music
+// (album sales and tours) earns at least 35% of the label's income and the Vault at most 35%.
+for (const r of report.policies.careful.runs.filter((x) => x.year >= 20))
+  for (let b = 0; b < 4; b++) {
+    assert.ok(
+      r.musicShare[b] >= 35,
+      `seed ${r.seed}: new music ${r.musicShare[b]}% in years ${b * 5 + 1}-${b * 5 + 5}`,
+    );
+    assert.ok(
+      r.vaultShare[b] <= 35,
+      `seed ${r.seed}: the Vault ${r.vaultShare[b]}% in years ${b * 5 + 1}-${b * 5 + 5}`,
+    );
+  }
 // The interruption budget (design/spine.md): a careful run stops for about one card a week.
 assert.ok(
   report.policies.careful.cardsPerWeek <= 1.2,

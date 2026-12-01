@@ -9,7 +9,9 @@
   // Weekly catalog royalties per album from phase `phase` (they replace the company's flat
   // catalog royalty line): its gross sales so far × perGross × the era's catalog number; a classic
   // earns classicMult times as much. Big records keep paying; flops barely do.
-  const ROYALTIES = { phase: 5, perGross: 0.003, classicMult: 2.5 };
+  // halfLifeWeeks (T91): a catalog album's royalty halves every this many weeks after it leaves the
+  // fresh window, so the Vault pays most for the albums of the last few years.
+  const ROYALTIES = { phase: 5, perGross: 0.003, classicMult: 2.5, halfLifeWeeks: 65 };
 
   // Offers. One may arrive in a week with probability `chance` while fewer than `max` are open;
   // each lapses after `expires` weeks. `weight` sets how often each random kind is drawn.
