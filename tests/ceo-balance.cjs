@@ -19,7 +19,7 @@ function action(fn) {
   try {
     return fn();
   } catch (error) {
-    if (!/cash|approval|budget|re-sign|contract|roster/i.test(error.message)) throw error;
+    if (!/cash|approv|budget|re-sign|contract|roster/i.test(error.message)) throw error;
     return null;
   }
 }

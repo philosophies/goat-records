@@ -787,10 +787,10 @@ Files: `src/data/stories.js`, `src/systems/stories.js`, `src/systems/events.js`,
 Do: Each week without a card raises the story chance, until a card is certain by the fourth quiet week; a company event that is due soon may come early in that week. Context rules still apply.
 Done when: in the balance sample no gap between cards is longer than five weeks after week 8, and cards a week stay near one.
 
-### [ ] T99 · Fewer approval cards
+### [x] T99 · Fewer approval cards
 
 Files: `src/systems/board.js`, `src/data/board.js`, tests
-Do: A payment the board's budget still covers is approved without a card and says so in the headline; a card appears only when the payment would break the budget.
+Do: The board answers a request at once from its confidence, with no card: a yes goes in the headlines, a no is the reason the payment fails, and card options it would refuse are shown unavailable. (Payments within the budget already needed no card; every approval card in the sample was for a payment past it.)
 Done when: approval cards fall by at least half in the balance sample.
 
 ### [ ] T98 · Phase 3 within reach

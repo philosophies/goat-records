@@ -120,6 +120,7 @@
       return (
         !!choice &&
         (choice.cost || 0) <= Math.max(0, s.cash) &&
+        !(choice.cost && core.api?.()?.boardRefuses?.(s, choice.cost)) &&
         (!s.company.loan || (!choice.effects?.loan && !choice.failure?.loan))
       );
     }
@@ -213,7 +214,11 @@
       );
     }
 
-    return { available, eligible, expire, fillQuiet, queue, resolve, validSave };
+    /** What a company event option costs up front. */
+    function optionCost(entry, option) {
+      return byId.get(entry.eventId)?.choices[option.choice]?.cost || 0;
+    }
+    return { available, eligible, expire, fillQuiet, optionCost, queue, resolve, validSave };
   }
   root.GoatSystems = Object.assign(root.GoatSystems || {}, { events: create });
   if (typeof module !== "undefined" && module.exports) module.exports = { create };

@@ -186,14 +186,26 @@ approval.company.board.confidence = 70;
 approval.company.board.budget = 1;
 const offer = approval.event;
 const cash = approval.cash;
-G.choose(approval, 1);
-assert.equal(approval.event.type, "approval");
-assert.equal(approval.cash, cash);
-G.choose(approval, 0);
-assert.equal(approval.event, offer);
+// A confident board approves the over-budget choice at once, with no card (T99).
 G.choose(approval, 1);
 assert.equal(approval.cash, cash - 100);
 assert.equal(approval.event, null);
+assert.ok(approval.news.some((n) => n.includes("The board approved it")));
+// A doubtful board refuses: the option is unavailable and choosing it changes nothing.
+const refusal = label();
+refusal.company.phase = 2;
+G.takeFunding(refusal, "angel", 0);
+refusal.week++;
+system(0, 0, [COMPANY_EVENTS[0]]).queue(refusal);
+refusal.event = refusal.eventQueue.shift();
+refusal.company.board.confidence = 30;
+refusal.company.board.budget = 1;
+const refusedCard = refusal.event,
+  refusedCash = refusal.cash;
+assert.equal(G.eventOptionAvailable(refusal, refusedCard.options[1]), false);
+assert.throws(() => G.choose(refusal, 1), /will not approve/);
+assert.equal(refusal.event, refusedCard);
+assert.equal(refusal.cash, refusedCash);
 
 let deferred = label();
 G.advance(deferred);
