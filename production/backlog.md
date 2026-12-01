@@ -820,7 +820,7 @@ Files: `src/ui/street.js`, `src/ui/lot.js`, `styles/street.css`, `styles/lot.css
 Do: New art for the street, buildings, rooms and sky in the West Coast look, with day and night.
 Done when: screenshots show the new street at every building grade, desktop and phone.
 
-### [ ] T102 · The look follows the era
+### [x] T102 · The look follows the era
 
 Files: `src/data/eras.js`, `src/ui/street.js`, `styles/*.css`, tests
 Do: Each music era restyles the street and interface: colours, signage, billboards and props of the time.

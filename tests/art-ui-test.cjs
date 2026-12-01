@@ -88,4 +88,15 @@ assert.ok(
 // Palms and street lamps take turns between the label's buildings.
 run(`state.company.phase = 2; G.buyBuilding(state, "storefront"); render();`);
 assert.match(element("lot").innerHTML, /street-prop (lamp|palm)/);
+// The look follows the era (T102): every era has a look, its billboard and colours.
+const looks = run("G.ERA_LOOKS");
+assert.deepEqual(Object.keys(looks), run("G.ERAS.map((e) => e.id)"));
+for (const [id, look] of Object.entries(looks)) {
+  const sky = run(`GoatArt.sky({ time: "night", look: G.ERA_LOOKS[${JSON.stringify(id)}] })`);
+  assert.match(sky, /class="sky-ad"/, id);
+  for (const word of look.ad.text.split(" ")) assert.ok(sky.includes(word), `${id}: ${word}`);
+  assert.ok(sky.includes(look.night.sky[0]), `${id} paints its own night sky`);
+}
+run(`state.week = state.company.eras.starts[3] + 1; render();`);
+assert.equal(context.document.body.dataset.era, "streaming");
 console.log("PASS vector art harness");

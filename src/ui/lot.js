@@ -165,10 +165,13 @@ let skyKey = "";
 function paintSky(time) {
   const el = document.querySelector?.("#scene .sky"),
     phase = state.company.phase || 1,
-    key = `${time}:${phase}`;
+    era = G.currentEra?.(state)?.id || "tapes",
+    key = `${time}:${phase}:${era}`;
+  // The era sets the street's colours and the billboard over the skyline (T102).
+  if (document.body?.dataset) document.body.dataset.era = era;
   if (!el || (skyKey === key && el.querySelector?.(".sky-art"))) return;
   skyKey = key;
-  el.innerHTML = GoatArt.sky({ time, lit: 0.08 + phase * 0.05 });
+  el.innerHTML = GoatArt.sky({ time, lit: 0.08 + phase * 0.05, look: G.ERA_LOOKS?.[era] || {} });
 }
 /** CEO runs draw the street instead of the classic lot. */
 function renderStreet() {

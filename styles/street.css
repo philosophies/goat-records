@@ -938,3 +938,32 @@ body.ceo-run .street-floor .street-person {
 .scene.street-scene[data-time="night"] .street-prop.lamp {
   filter: drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 14px rgba(255, 217, 138, 0.6));
 }
+
+/* ---------- The look follows the era (T102) ----------
+   Neon signs and the interface trim take the era's colours (src/data/eras.js ERA_LOOKS). */
+body.ceo-run[data-era="tapes"] {
+  --era-neon: #ff5a8a;
+  --era-accent: #a3121a;
+}
+body.ceo-run[data-era="piracy"] {
+  --era-neon: #9be35a;
+  --era-accent: #5b7a1e;
+}
+body.ceo-run[data-era="downloads"] {
+  --era-neon: #4ab8ff;
+  --era-accent: #1f5fa8;
+}
+body.ceo-run[data-era="streaming"] {
+  --era-neon: #c45aff;
+  --era-accent: #6a2bb0;
+}
+body.ceo-run[data-era] .band-neon .building-sign {
+  color: var(--era-neon, #ff5a5f);
+  text-shadow:
+    0 0 4px var(--era-neon, #ff5a5f),
+    0 0 8px var(--era-accent, #a3121a);
+  box-shadow: inset 0 0 0 2px var(--era-accent, #a3121a);
+}
+body.ceo-run[data-era] .hudbar {
+  box-shadow: 0 3px 0 var(--era-accent, #a3121a);
+}

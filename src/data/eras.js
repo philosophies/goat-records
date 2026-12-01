@@ -90,7 +90,44 @@
     invest: { costPerPhase: 2500, bonus: 0.15, weeks: 52 },
   };
 
-  const data = { ERAS, ERA_REVENUE, ERA_RULES };
+  // How the street looks in each era (T102): the sky by day and night (any part of the default
+  // look can be replaced), the colour of neon signs and of the interface's trim, and the ad on the
+  // big billboard over the skyline.
+  const ERA_LOOKS = {
+    tapes: {
+      neon: "#ff5a8a",
+      accent: "#a3121a",
+      day: { sky: ["#3f8ec9", "#86c0e0", "#f2d0b0", "#f4a37a", "#e8766a"], hills: ["#c99a86", "#ad7f70"] },
+      night: { sky: ["#0a0614", "#1d0b2a", "#3c1240", "#6a1a48", "#9a2a4a"] },
+      ad: { art: "cassette", text: "NEW ON TAPE" },
+    },
+    piracy: {
+      neon: "#9be35a",
+      accent: "#5b7a1e",
+      day: {
+        sky: ["#7f99a8", "#a9bcc2", "#cfd3c4", "#d9c99e", "#c7a477"],
+        hills: ["#a39a82", "#8a8170"],
+        towers: "#a7aea8",
+      },
+      night: { sky: ["#05080a", "#0c1514", "#15221c", "#223024", "#3a3a24"], windows: "#c8f07a" },
+      ad: { art: "disc", text: "OUT NOW ON CD" },
+    },
+    downloads: {
+      neon: "#4ab8ff",
+      accent: "#1f5fa8",
+      day: { sky: ["#2f8be0", "#6ab8f0", "#b8e0f8", "#e6f4fb", "#f6e9c8"], towers: "#b9cfe0" },
+      night: { sky: ["#030611", "#07112a", "#0d1d44", "#1a2d5c", "#2f3f6e"], windows: "#bfe6ff" },
+      ad: { art: "player", text: "DOWNLOAD IT TODAY" },
+    },
+    streaming: {
+      neon: "#c45aff",
+      accent: "#6a2bb0",
+      day: { sky: ["#5a7fd6", "#8aa8e6", "#c8c6ee", "#f0c4d8", "#f59a9a"], hills: ["#b993a6", "#9d7891"] },
+      night: { sky: ["#05030d", "#0f0824", "#1e0f3e", "#36145a", "#5a1a6a"], windows: "#ffd2f4" },
+      ad: { art: "phone", text: "STREAM IT NOW" },
+    },
+  };
+  const data = { ERAS, ERA_REVENUE, ERA_RULES, ERA_LOOKS };
   root.GoatData = Object.assign(root.GoatData || {}, data);
   if (typeof module !== "undefined" && module.exports) module.exports = data;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -205,8 +205,7 @@ ${headwear(kind, genre, accent)}`;
    */
   function sky({ time = "day", lit = 0.4, look = {} } = {}) {
     const night = time === "night",
-      L = { ...SKY_LOOK, ...look },
-      c = night ? L.night : L.day,
+      c = { ...SKY_LOOK[night ? "night" : "day"], ...(look[night ? "night" : "day"] || {}) },
       r = seq("skyline");
     let towers = "",
       windows = "";
@@ -243,11 +242,11 @@ ${headwear(kind, genre, accent)}`;
 <defs><linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1">${c.sky.map((col, i) => `<stop offset="${i / (c.sky.length - 1)}" stop-color="${col}"/>`).join("")}</linearGradient>
 <radialGradient id="sunGlow"><stop offset="0" stop-color="${c.glow}" stop-opacity=".6"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky.at(-1)}" stop-opacity="0"/><stop offset="1" stop-color="${c.sky.at(-1)}" stop-opacity="${night ? 0.35 : 0.55}"/></linearGradient>
-<mask id="moonCut"><circle cx="930" cy="130" r="30" fill="#fff"/><circle cx="944" cy="122" r="27" fill="#000"/></mask></defs>
+<mask id="moonCut"><circle cx="980" cy="110" r="30" fill="#fff"/><circle cx="994" cy="102" r="27" fill="#000"/></mask></defs>
 <rect width="1200" height="600" fill="url(#skyFill)"/>
 <g fill="#fff">${stars}</g>
-<circle cx="930" cy="${night ? 130 : 190}" r="${night ? 80 : 120}" fill="url(#sunGlow)"/>
-${night ? `<circle cx="930" cy="130" r="30" fill="${c.sun}" mask="url(#moonCut)"/>` : `<circle cx="930" cy="190" r="42" fill="${c.sun}"/>`}
+<circle cx="980" cy="${night ? 110 : 150}" r="${night ? 80 : 120}" fill="url(#sunGlow)"/>
+${night ? `<circle cx="980" cy="110" r="30" fill="${c.sun}" mask="url(#moonCut)"/>` : `<circle cx="980" cy="150" r="42" fill="${c.sun}"/>`}
 <g fill="${c.cloud}" opacity="${night ? 0.14 : 0.85}">${cloud(180, 110, 1)}${cloud(620, 70, 0.7)}${cloud(1040, 260, 0.55)}</g>
 <path d="M0 500 C120 430 220 450 330 410 S560 380 700 430 S960 380 1200 440 V600 H0z" fill="${c.hills[0]}"/>
 <path d="M300 413v-46M298 367h4M840 404v-56M838 348h4" stroke="${c.hills[0]}" stroke-width="3"/>
@@ -255,9 +254,30 @@ ${night ? `<circle cx="300" cy="364" r="3" fill="#ff4a4a" class="mast-light"/><c
 <path d="M0 520 C160 480 300 500 460 470 S760 470 900 490 S1100 470 1200 485 V600 H0z" fill="${c.hills[1]}"/>
 <g fill="${c.towers}">${towers}</g>
 <g fill="${night ? c.windows : "#ffffff"}" opacity="${night ? 0.75 : 0.18}">${windows}</g>
+${look.ad ? skyAd(look.ad, look.neon || "#ff5a8a", night) : ""}
 <rect y="380" width="1200" height="180" fill="url(#haze)"/>
 <rect y="556" width="1200" height="44" fill="${c.towers}"/>
 </svg>`;
+  }
+  /** The era's ad on a big billboard above the skyline (T102). */
+  const AD_ART = {
+    cassette: (n) =>
+      `<rect x="-34" y="-20" width="68" height="40" rx="4" fill="#2b2a33"/><rect x="-28" y="-14" width="56" height="16" rx="2" fill="${n}"/><circle cx="-14" cy="-6" r="5" fill="#efe9da"/><circle cx="14" cy="-6" r="5" fill="#efe9da"/><path d="M-20 20l6-12h28l6 12z" fill="#3a3944"/>`,
+    disc: (n) =>
+      `<circle r="22" fill="#d8dee6"/><circle r="22" fill="url(#discShine)"/><circle r="6" fill="#2b2a33"/><circle r="9" fill="none" stroke="${n}" stroke-width="2"/>`,
+    player: (n) =>
+      `<rect x="-14" y="-24" width="28" height="44" rx="5" fill="#efe9da"/><rect x="-10" y="-20" width="20" height="16" rx="2" fill="${n}"/><circle cy="9" r="8" fill="#c9c4b6"/><circle cy="9" r="3" fill="#efe9da"/><path d="M14 -10c14 4 14 24 4 34" fill="none" stroke="#efe9da" stroke-width="1.6"/>`,
+    phone: (n) =>
+      `<rect x="-13" y="-25" width="26" height="50" rx="5" fill="#2b2a33"/><rect x="-10" y="-20" width="20" height="38" rx="2" fill="${n}"/><path d="M-4 -6v12l10-6z" fill="#fff"/><path d="M-8 10h2M-4 8v4M0 7v6M4 9v2" stroke="#fff" stroke-width="1.4"/>`,
+  };
+  function skyAd(ad, neon, night) {
+    const draw = AD_ART[ad.art];
+    return `<g class="sky-ad" transform="translate(560 170)"><path d="M-60 70V390M60 70V390M-60 140h120M-60 240h120" stroke="#2b2a33" stroke-width="5"/>
+<rect x="-110" y="-46" width="220" height="116" rx="4" fill="#18171f"/><rect x="-104" y="-40" width="208" height="104" fill="${night ? "#221d2c" : "#f4efe2"}"/>
+<defs><linearGradient id="discShine"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="${neon}" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+<g transform="translate(-54 12)">${draw ? draw(neon) : ""}</g>
+<text x="40" y="8" text-anchor="middle" font-family="Verdana, sans-serif" font-weight="700" font-size="15" fill="${night ? neon : "#18171f"}" ${night ? `style="filter: drop-shadow(0 0 4px ${neon})"` : ""}>${esc(ad.text).replace(/ (\S+)$/, '</text><text x="40" y="28" text-anchor="middle" font-family="Verdana, sans-serif" font-weight="700" font-size="15" fill="' + (night ? neon : "#18171f") + '">$1')}</text>
+${night ? `<rect x="-110" y="-46" width="220" height="116" rx="4" fill="none" stroke="${neon}" stroke-width="2" opacity=".8"/>` : ""}</g>`;
   }
   // The look of the sky by day and by night; an era can replace any part of it (T102).
   const SKY_LOOK = {
