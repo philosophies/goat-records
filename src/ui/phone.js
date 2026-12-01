@@ -164,14 +164,14 @@ function phoneContacts() {
         tab: "artist:" + a.id,
         name: a.name,
         role: `${a.genre} artist`,
-        map: G.ARTIST_SPRITE,
+        art: { kind: "artist", id: a.id, genre: a.genre },
         color: G.GENRE_COLORS[a.genre] || "#ccc",
       })),
       ...state.staff.map((r) => ({
         tab: "staffer:" + r,
         name: state.employees[r]?.name || r,
         role: r,
-        map: STAFF_SPRITE,
+        art: { kind: "staff", id: r },
         color: ROLE_COLORS[r] || "#7b7f8c",
       })),
     ].filter((p) => !q || (p.name + " " + p.role).toLowerCase().includes(q));
@@ -180,7 +180,7 @@ function phoneContacts() {
       people
         .map(
           (p) =>
-            `<li><button class="roster-chip" data-tab="${p.tab}">${pixelSvg(p.map, p.color, 16)}<span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button></li>`,
+            `<li><button class="roster-chip" data-tab="${p.tab}">${GoatArt.person({ ...p.art, accent: p.color, size: 18 })}<span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button></li>`,
         )
         .join("") || '<li class="empty">Nobody matches.</li>'
     }</ul>`,

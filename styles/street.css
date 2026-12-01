@@ -761,3 +761,38 @@ body.ceo-run .street-floor .floor-art {
 body.ceo-run .floor-hit .pips {
   color: #e3b23c;
 }
+
+/* ---------- Vector art (T100) ----------
+   People, floor icons and the street's places are drawn as SVG, sharp at any size. */
+.art {
+  display: block;
+  flex: none;
+}
+.facility-head .art {
+  background: #e7dfc9;
+  border-top: 8px solid var(--accent);
+  padding: 6px;
+  box-sizing: content-box;
+}
+.build-option .art {
+  background: #e7dfc9;
+  padding: 4px;
+  box-sizing: content-box;
+  border-radius: 2px;
+}
+.town-spot.bus-spot.away .art {
+  opacity: 0.35;
+}
+.street-person .person-art {
+  filter: drop-shadow(0 0 1px rgba(255, 251, 232, 0.9)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+body.ceo-run .street-floor .street-person {
+  filter: none;
+  background: none;
+  border: 0;
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.roster-chip .person-art {
+  margin: -3px 0;
+}

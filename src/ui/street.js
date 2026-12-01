@@ -63,7 +63,7 @@ function streetCast() {
       put(place, {
         tab: "artist:" + a.id,
         name: a.name,
-        map: G.ARTIST_SPRITE,
+        art: { kind: "artist", id: a.id, genre: a.genre },
         color: G.castEntry?.(a.castId)?.look.color || G.GENRE_COLORS[a.genre] || "#ccc",
         busy: !!p,
       });
@@ -73,7 +73,7 @@ function streetCast() {
       put(officeFloor, {
         tab: "staffer:" + role,
         name: `${state.employees[role]?.name || role}, ${role}`,
-        map: STAFF_SPRITE,
+        art: { kind: "staff", id: role },
         color: ROLE_COLORS[role] || "#7b7f8c",
       });
   return at;
@@ -83,7 +83,7 @@ function streetPeople(list = []) {
   return list
     .map(
       (p, i) =>
-        `<button class="street-person ${p.busy ? "busy" : ""}" data-tab="${p.tab}" title="${esc(p.name)}" aria-label="${esc(p.name)}" style="--i:${i}">${pixelSvg(p.map, p.color, 24)}</button>`,
+        `<button class="street-person ${p.busy ? "busy" : ""}" data-tab="${p.tab}" title="${esc(p.name)}" aria-label="${esc(p.name)}" style="--i:${i}">${GoatArt.person({ ...p.art, accent: p.color, size: 30 })}</button>`,
     )
     .join("");
 }
@@ -105,7 +105,7 @@ function streetFloor(b, floor, index, cast) {
     tab = room ? `room:${floor.room}` : `floor:${b.id}:${index}`,
     accent = def?.accent || "#c9a227";
   const finish = floorFinish(floor.level || 1);
-  return `<div class="street-floor ${room ? "room" : "facility"} ft-${floor.type} fin-${finish} ${album ? "rec" : ""}" style="--accent:${accent}"><button class="floor-hit" data-tab="${tab}" aria-label="${esc(name)}${room ? (album ? ", recording " + esc(album.title) : ", free") : ", level " + floor.level}"><span class="interior" aria-hidden="true"><i class="kit"></i><i class="light"></i></span><span class="plate">${esc(name)}${floor.renovating ? " · RENOVATING" : ""}</span>${def ? `<span class="floor-art">${pixelSvg(def.icon, accent, 28)}</span><span class="pips" title="Level ${floor.level} of ${G.floorLevelCap(state)} at this phase">${"●".repeat(floor.level)}${"○".repeat(Math.max(0, G.floorLevelCap(state) - floor.level))}</span>` : `<span class="desk mixing"></span>${album ? '<span class="on-air">REC</span>' : ""}`}</button><span class="floor-people">${streetPeople(cast[`${b.id}:${index}`])}</span></div>`;
+  return `<div class="street-floor ${room ? "room" : "facility"} ft-${floor.type} fin-${finish} ${album ? "rec" : ""}" style="--accent:${accent}"><button class="floor-hit" data-tab="${tab}" aria-label="${esc(name)}${room ? (album ? ", recording " + esc(album.title) : ", free") : ", level " + floor.level}"><span class="interior" aria-hidden="true"><i class="kit"></i><i class="light"></i></span><span class="plate">${esc(name)}${floor.renovating ? " · RENOVATING" : ""}</span>${def ? `<span class="floor-art">${GoatArt.floorIcon(def, 30)}</span><span class="pips" title="Level ${floor.level} of ${G.floorLevelCap(state)} at this phase">${"●".repeat(floor.level)}${"○".repeat(Math.max(0, G.floorLevelCap(state) - floor.level))}</span>` : `<span class="desk mixing"></span>${album ? '<span class="on-air">REC</span>' : ""}`}</button><span class="floor-people">${streetPeople(cast[`${b.id}:${index}`])}</span></div>`;
 }
 
 function streetBuilding(def) {
@@ -236,7 +236,7 @@ function floorSheet(buildingId, index) {
     cost = G.floorUpgradeCost(floor),
     cap = G.floorLevelCap(state),
     opens = G.FLOOR_LEVELS.byPhase.findIndex((n) => n > floor.level) + 1;
-  return `<div class="facility-head" style="--accent:${def.accent}">${pixelSvg(def.icon, def.accent, 56, def.name)}<div><span class="tag">FLOOR ${index + 1} · ${esc(buildingDef(buildingId).name.toUpperCase())} · LEVEL ${floor.level} / ${G.FLOOR_LEVELS.max} · ${money(def.upkeep * floor.level)}/week</span><h3>${esc(def.name)}</h3><p>${esc(def.text)}${floor.level > 3 ? ` At level ${floor.level} it counts as ${G.floorEffect(floor.level)} levels.` : ""}</p></div></div><p class="muted">Pairings (a floor directly above or below, or the same floor next door): ${pairs
+  return `<div class="facility-head" style="--accent:${def.accent}">${GoatArt.floorIcon(def, 56, def.name)}<div><span class="tag">FLOOR ${index + 1} · ${esc(buildingDef(buildingId).name.toUpperCase())} · LEVEL ${floor.level} / ${G.FLOOR_LEVELS.max} · ${money(def.upkeep * floor.level)}/week</span><h3>${esc(def.name)}</h3><p>${esc(def.text)}${floor.level > 3 ? ` At level ${floor.level} it counts as ${G.floorEffect(floor.level)} levels.` : ""}</p></div></div><p class="muted">Pairings (a floor directly above or below, or the same floor next door): ${pairs
     .map((p) => {
       const other = facilityDef(p.pair.find((id) => id !== floor.type));
       return `${active.includes(p) ? "✓" : "·"} ${esc(p.name)} with ${esc(other.name)}`;

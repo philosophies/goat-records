@@ -808,7 +808,7 @@ Done when: the beats play in the story suite and each has outcome lines.
 
 ## Owner requests of 2026-12-01 (visuals)
 
-### [ ] T100 · Higher-resolution art
+### [x] T100 · Higher-resolution art
 
 Files: `src/ui/*.js`, `styles/*.css`, tests
 Do: Draw people, floor icons and street details on a finer pixel grid, sharp on high-density screens.
