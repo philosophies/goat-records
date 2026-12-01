@@ -160,6 +160,16 @@ function paintLot(id, html) {
   lotCache[id] = html;
   $(id).innerHTML = html;
 }
+/** The sky behind the street (T101): drawn again only when the time of day or the phase changes. */
+let skyKey = "";
+function paintSky(time) {
+  const el = document.querySelector?.("#scene .sky"),
+    phase = state.company.phase || 1,
+    key = `${time}:${phase}`;
+  if (!el || (skyKey === key && el.querySelector?.(".sky-art"))) return;
+  skyKey = key;
+  el.innerHTML = GoatArt.sky({ time, lit: 0.08 + phase * 0.05 });
+}
 /** CEO runs draw the street instead of the classic lot. */
 function renderStreet() {
   const lot = $("lot"),
@@ -170,6 +180,7 @@ function renderStreet() {
     // Weekdays play out in daylight; from day 5 the street is lit for the night.
     $("scene").dataset.time = GoatClock.day() >= 5 ? "night" : "day";
   }
+  paintSky($("scene").dataset?.time || "day");
   document.body?.classList.toggle("ceo-run", true);
   lot.classList?.toggle("street-mode", true);
   if (lot.setAttribute) {

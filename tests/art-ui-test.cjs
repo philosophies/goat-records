@@ -1,4 +1,4 @@
-// DOM harness for T100: people, floor icons and the street's places are vector art in CEO runs.
+// DOM harness for T100 and T101: people, floor icons, the street's places and the sky are vector art in CEO runs.
 const vm = require("node:vm"),
   assert = require("node:assert/strict"),
   G = require("../src/engine.js");
@@ -72,4 +72,20 @@ assert.match(street, /<span class="floor-art"><svg class="art floor-icon"/);
 assert.match(town, /class="art town-icon"/);
 assert.match(roster, /class="art person-art"/);
 assert.doesNotMatch(street + roster, /class="pixel"/, "no pixel art left on the street or roster");
+// The sky (T101): day has a sun, night a moon, stars and lit windows; the same skyline every time.
+const day = art(`GoatArt.sky({ time: "day" })`),
+  night = art(`GoatArt.sky({ time: "night", lit: 0.4 })`);
+assert.match(day, /^<svg class="sky-art"/);
+assert.equal(day, art(`GoatArt.sky({ time: "day" })`));
+assert.doesNotMatch(day, /moonCut\)"/);
+assert.match(night, /mask="url\(#moonCut\)"/);
+assert.ok(night.length > day.length, "night has stars and lit windows");
+assert.ok(
+  art(`GoatArt.sky({ time: "night", lit: 0.8 })`).length >
+    art(`GoatArt.sky({ time: "night", lit: 0.1 })`).length,
+  "a bigger company lights more windows",
+);
+// Palms and street lamps take turns between the label's buildings.
+run(`state.company.phase = 2; G.buyBuilding(state, "storefront"); render();`);
+assert.match(element("lot").innerHTML, /street-prop (lamp|palm)/);
 console.log("PASS vector art harness");
