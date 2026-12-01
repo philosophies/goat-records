@@ -9,13 +9,13 @@ Task: v2.0.0 released
 
 <!-- CHECKPOINT -->
 
-**Updated:** 2026-11-26
+**Updated:** 2026-11-30
 **Branch:** `main`
-**Current task:** main (T85 merged)
-**Next step:** Owner review of T85. Backlog has no open tasks; propose new ones from design/gdd/ceo-3.0.md and the handoff before adding them.
+**Current task:** T87 play checks and the play report
+**Next step:** Build T87 from production/backlog.md, then T88 to T91 in order. design/spine.md is the reference for every change.
 **Blocked on:** Nothing.
 **Files in progress:** None.
-**Open questions:** Whether platform stakes should skip the board budget; whether two or three stars lost to stories in a 20-year run feels right.
+**Open questions:** Income targets in design/spine.md are the developer’s proposal.
 <!-- /CHECKPOINT -->
 
 ## Resume here
